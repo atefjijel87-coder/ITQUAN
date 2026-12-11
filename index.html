@@ -1131,14 +1131,14 @@
     let currentClassId = '';
     let searchQuery = '';
     let viewMode = 'auto';
-    let slipsMode = 'class';
+    window.slipsMode = 'class';
     let parentsSubView = 'list';
-    let statsClassFilter = 'all';
+    window.statsClassFilter = 'all';
     let customPortalUrl = '';
     let welcomeBannerText = 'يسرّ أستاذ المادة دعوتكم لمتابعة نتائج ومواظبة ابنكم/ابنتكم وملاحظات التقويم المستمر عبر فضاء «الإتقان» الرقمي باستعمال الرابط وكلمة المرور أسفله:';
-    let stickerThreshold = 14;
-    let stickerCriterion = 'cc';
-    let stickerClassFilter = 'all';
+    window.stickerThreshold = 14;
+    window.stickerCriterion = 'cc';
+    window.stickerClassFilter = 'all';
     let lastSyncText = 'محلياً على الجهاز';
     let syncErrorDetail = '';
     let activeParentStudentRef = null;
@@ -2021,7 +2021,7 @@
         (c.students || []).forEach(s => { if (s.selected) selectedCount++; });
       });
 
-      if (slipsMode === 'selected') {
+      if (window.slipsMode === 'selected') {
         classes.forEach(c => {
           const stats = getClassStats(c, currentTerm);
           stats.rows.forEach((r, idx) => {
@@ -2040,10 +2040,10 @@
         <div class="toolbar no-print">
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <div class="pill-bar">
-              <button type="button" class="pill ${slipsMode==='class'?'active':''}" onclick="slipsMode='class';renderAll();">📋 كامل الفوج (${cls ? cls.students.length : 0})</button>
-              <button type="button" class="pill ${slipsMode==='selected'?'active':''}" onclick="slipsMode='selected';renderAll();">⭐ القصاصات المختارة (${selectedCount})</button>
+              <button type="button" class="pill ${window.slipsMode==='class'?'active':''}" onclick="window.slipsMode='class';window.renderAll();">📋 كامل الفوج (${cls ? cls.students.length : 0})</button>
+              <button type="button" class="pill ${window.slipsMode==='selected'?'active':''}" onclick="window.slipsMode='selected';window.renderAll();">⭐ القصاصات المختارة (${selectedCount})</button>
             </div>
-            ${slipsMode === 'class' ? `
+            ${window.slipsMode === 'class' ? `
               <div class="pill-bar">
                 ${classes.map(c => `<button type="button" class="pill ${currentClassId===c.id?'active-em':''}" onclick="selectClass('${c.id}')">${esc(c.name)}</button>`).join('')}
               </div>` : ''}
@@ -2056,7 +2056,7 @@
             <div style="font-size:32px;margin-bottom:6px;">🖨️</div>
             <strong style="font-size:15px;color:var(--navy);">لا توجد قصاصات محددة للعرض حالياً</strong>
             <p style="font-size:12.5px;color:var(--muted);margin:6px 0 12px;">اضغط على نجمة (⭐) بجانب أي تلميذ في تبويب «كشف النقاط» لإضافته إلى القصاصات المختارة، أو اعرض كامل الفوج مباشرة.</p>
-            <button type="button" class="btn btn-em btn-sm" onclick="slipsMode='class';renderAll();">📋 عرض قصاصات كامل الفوج</button>
+            <button type="button" class="btn btn-em btn-sm" onclick="window.slipsMode='class';window.renderAll();">📋 عرض قصاصات كامل الفوج</button>
           </div>
         ` : `
         <div class="slips-grid">
@@ -2096,24 +2096,60 @@
     }
 
     // ==================== TAB 5: MOTIVATIONAL NOTEBOOK STICKERS ====================
+    window.setStickerFilter = function(clsId) {
+      window.stickerClassFilter = clsId;
+      window.renderAll();
+    };
+    window.setStickerCriterion = function(crit) {
+      window.stickerCriterion = crit;
+      window.renderAll();
+    };
+    window.setStickerThreshold = function(val) {
+      const v = parseFloat(val);
+      window.stickerThreshold = isNaN(v) ? 14 : Math.max(0, Math.min(20, v));
+      window.renderAll();
+    };
+
     function renderStickers(el) {
       const yr = getActiveYear();
       const classes = getClasses();
+      if (window.stickerClassFilter !== 'all' && !classes.some(c => c.id === window.stickerClassFilter)) {
+        window.stickerClassFilter = 'all';
+      }
       const stickers = [];
 
       classes.forEach(c => {
-        if (stickerClassFilter !== 'all' && c.id !== stickerClassFilter) return;
+        if (window.stickerClassFilter !== 'all' && c.id !== window.stickerClassFilter) return;
         c.students.forEach((st, idx) => {
           const t = st.terms[currentTerm];
           const res = calcTerm(t);
-          const testVal = t.test !== null && t.test !== '' ? Number(t.test) : null;
-          const score = res.cc !== null ? res.cc : res.evalSum;
-          const qualifies = stickerCriterion === 'both'
-            ? (res.evalSum >= stickerThreshold && testVal !== null && testVal >= stickerThreshold)
-            : (score >= stickerThreshold);
+          const testVal = t.test !== null && t.test !== '' && !isNaN(Number(t.test)) ? Number(t.test) : null;
+          const ccVal = res.cc !== null ? res.cc : res.evalSum;
+          const avgVal = res.avg;
+
+          let qualifies = false;
+          let displayScore = ccVal;
+
+          if (window.stickerCriterion === 'cc') {
+            qualifies = ccVal >= window.stickerThreshold;
+            displayScore = ccVal;
+          } else if (window.stickerCriterion === 'avg') {
+            qualifies = avgVal !== null && avgVal >= window.stickerThreshold;
+            displayScore = avgVal !== null ? avgVal : 0;
+          } else if (window.stickerCriterion === 'eval') {
+            qualifies = res.evalSum >= window.stickerThreshold;
+            displayScore = res.evalSum;
+          } else if (window.stickerCriterion === 'test') {
+            qualifies = testVal !== null && testVal >= window.stickerThreshold;
+            displayScore = testVal !== null ? testVal : 0;
+          } else if (window.stickerCriterion === 'both') {
+            qualifies = res.evalSum >= window.stickerThreshold && testVal !== null && testVal >= window.stickerThreshold;
+            displayScore = ccVal;
+          }
+
           if (!qualifies) return;
 
-          const tier = score >= 17.5 ? 'gold' : (score >= 15.5 ? 'emerald' : 'blue');
+          const tier = displayScore >= 17.5 ? 'gold' : (displayScore >= 15.5 ? 'emerald' : 'blue');
           const themes = {
             gold: { border: '#c9a24b', bg: '#fffbeb', ribbon: 'linear-gradient(90deg,#b45309,#f59e0b,#c9a24b)', badgeBg: '#fef3c7', badgeCol: '#92400e', medal: '👑 وسام الامتياز الذهبي', note: 'تلميذ(ة) متألّق(ة) ومجتهد(ة) ومثالٌ يُحتذى به' },
             emerald: { border: '#0e6b4e', bg: '#ecfdf5', ribbon: 'linear-gradient(90deg,#065f46,#10b981,#34d399)', badgeBg: '#d1fae5', badgeCol: '#065f46', medal: '🏆 درع التألّق والتفوّق', note: 'تلميذ(ة) مثابر(ة) وطموح(ة) وذو همّة عالية' },
@@ -2122,28 +2158,50 @@
           const th = themes[tier];
           const pool = MOTIVATIONAL_PHRASES[tier];
           const quote = pool[(st.id + idx) % pool.length];
-          stickers.push({ cls: c, st, th, quote });
+          stickers.push({ cls: c, st, th, quote, displayScore });
         });
       });
 
+      const presetThresholds = [10, 11, 12, 13, 13.5, 14, 14.5, 15, 15.5, 16, 16.5, 17, 17.5, 18, 18.5, 19, 19.5];
+
       el.innerHTML = `
-        <div class="toolbar no-print">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select class="select" style="width:130px;" onchange="stickerClassFilter=this.value;renderAll();">
-              <option value="all" ${stickerClassFilter==='all'?'selected':''}>جميع الأفواج</option>
-              ${classes.map(c => `<option value="${c.id}" ${stickerClassFilter===c.id?'selected':''}>فوج ${esc(c.name)}</option>`).join('')}
-            </select>
-            <select class="select" style="width:170px;" onchange="stickerCriterion=this.value;renderAll();">
-              <option value="cc" ${stickerCriterion==='cc'?'selected':''}>معدل المراقبة المستمرة</option>
-              <option value="both" ${stickerCriterion==='both'?'selected':''}>التقويم والفرض معاً</option>
-            </select>
-            <select class="select" style="width:140px;" onchange="stickerThreshold=Number(this.value);renderAll();">
-              ${[12, 14, 15, 16, 17, 18].map(v => `<option value="${v}" ${stickerThreshold===v?'selected':''}>عتبة ${v} / 20</option>`).join('')}
-            </select>
+        <div class="toolbar no-print" style="flex-direction:column;align-items:stretch;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div class="pill-bar">
+              <button type="button" class="pill ${window.stickerClassFilter==='all'?'active':''}" onclick="setStickerFilter('all')">جميع الأفواج</button>
+              ${classes.map(c => `<button type="button" class="pill ${window.stickerClassFilter===c.id?'active':''}" onclick="setStickerFilter('${c.id}')">فوج ${esc(c.name)}</button>`).join('')}
+            </div>
+            <div class="pill-bar">
+              ${TERMS.map(tm => `<button type="button" class="pill ${currentTerm===tm.id?'active-em':''}" onclick="selectTerm('${tm.id}')">${tm.name}</button>`).join('')}
+            </div>
           </div>
-          <button class="btn btn-gold btn-sm" onclick="window.print()">🖨️ طباعة اللصيقات التحفيزية (${stickers.length})</button>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:6px;border-top:1px dashed var(--border-soft);">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select class="select" style="width:195px;" onchange="setStickerCriterion(this.value)">
+                <option value="cc" ${window.stickerCriterion==='cc'?'selected':''}>معدل المراقبة المستمرة</option>
+                <option value="avg" ${window.stickerCriterion==='avg'?'selected':''}>المعدل الفصلي العام</option>
+                <option value="eval" ${window.stickerCriterion==='eval'?'selected':''}>نقطة التقويم المستمر (/20)</option>
+                <option value="test" ${window.stickerCriterion==='test'?'selected':''}>نقطة الفرض المحروس (/20)</option>
+                <option value="both" ${window.stickerCriterion==='both'?'selected':''}>التقويم والفرض معاً</option>
+              </select>
+
+              <select class="select" style="width:155px;" onchange="setStickerThreshold(this.value)" title="اختر عتبة الاستحقاق">
+                ${presetThresholds.map(v => `<option value="${v}" ${Number(window.stickerThreshold)===v?'selected':''}>العتبة: ≥ ${v} / 20</option>`).join('')}
+              </select>
+            </div>
+
+            <button type="button" class="btn btn-gold btn-sm" onclick="printCurrentWorkspace()">🖨️ طباعة اللصيقات التحفيزية (${stickers.length})</button>
+          </div>
         </div>
 
+        ${stickers.length === 0 ? `
+          <div class="card" style="text-align:center;padding:28px 16px;">
+            <div style="font-size:32px;margin-bottom:6px;">🏅</div>
+            <strong style="font-size:15px;color:var(--navy);">لا يوجد تلاميذ بلغوا عتبة (${window.stickerThreshold} / 20) في هذا الاختيار</strong>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:6px;">جرّب تخفيض العتبة أو تغيير معيار التصفية أو اختيار جميع الأفواج.</p>
+          </div>
+        ` : `
         <div class="stickers-grid">
           ${stickers.map(({ cls: c, st, th, quote }) => `
             <div class="sticker-card" style="border:2px solid ${th.border};background:${th.bg};">
@@ -2173,7 +2231,7 @@
               </div>
             </div>
           `).join('')}
-        </div>
+        </div>`}
       `;
     }
 
@@ -2617,7 +2675,7 @@
     // ==================== TAB 7: STATISTICS ====================
     function renderStats(el) {
       const classes = getClasses();
-      const targetClasses = statsClassFilter === 'all' ? classes : classes.filter(c => c.id === statsClassFilter);
+      const targetClasses = window.statsClassFilter === 'all' ? classes : classes.filter(c => c.id === window.statsClassFilter);
       const statsList = targetClasses.map(c => ({ cls: c, ...getClassStats(c, currentTerm) }));
       const cats = [
         { name: 'امتياز', range: '18 فما فوق', badge: 'b-green', color: '#047857' },
@@ -2645,8 +2703,8 @@
         <div class="toolbar no-print">
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <div class="pill-bar">
-              <button class="pill ${statsClassFilter==='all'?'active':''}" onclick="statsClassFilter='all';renderAll();">جميع الأفواج</button>
-              ${classes.map(c => `<button class="pill ${statsClassFilter===c.id?'active':''}" onclick="statsClassFilter='${c.id}';renderAll();">فوج ${esc(c.name)}</button>`).join('')}
+              <button class="pill ${window.statsClassFilter==='all'?'active':''}" onclick="window.statsClassFilter='all';window.renderAll();">جميع الأفواج</button>
+              ${classes.map(c => `<button class="pill ${window.statsClassFilter===c.id?'active':''}" onclick="window.statsClassFilter='${c.id}';window.renderAll();">فوج ${esc(c.name)}</button>`).join('')}
             </div>
             <div class="pill-bar">
               ${TERMS.map(t => `<button class="pill ${currentTerm===t.id?'active-em':''}" onclick="selectTerm('${t.id}')">${t.name}</button>`).join('')}
