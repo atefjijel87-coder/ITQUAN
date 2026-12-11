@@ -2690,14 +2690,25 @@
 
       const studentsByCat = {};
       cats.forEach(c => { studentsByCat[c.name] = []; });
+      const passedStudents = [];
+      const failedStudents = [];
+
       statsList.forEach(s => {
         s.rows.forEach(r => {
-          if (r.avg !== null && studentsByCat[r.remark]) {
-            studentsByCat[r.remark].push({ clsName: s.cls.name, name: r.student.name, avg: r.avg });
+          if (r.avg !== null) {
+            const item = { clsName: s.cls.name, name: r.student.name, avg: r.avg };
+            if (studentsByCat[r.remark]) studentsByCat[r.remark].push(item);
+            if (r.avg >= 10) passedStudents.push(item);
+            else failedStudents.push(item);
           }
         });
       });
       Object.values(studentsByCat).forEach(arr => arr.sort((a, b) => b.avg - a.avg));
+      passedStudents.sort((a, b) => b.avg - a.avg);
+      failedStudents.sort((a, b) => b.avg - a.avg);
+
+      const passedPct = totalEv ? ((passedStudents.length / totalEv) * 100).toFixed(1) : '0.0';
+      const failedPct = totalEv ? ((failedStudents.length / totalEv) * 100).toFixed(1) : '0.0';
 
       el.innerHTML = `
         <div class="toolbar no-print">
@@ -2713,6 +2724,57 @@
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn btn-em btn-sm" onclick="exportToExcel()">📊 تصدير Excel</button>
             <button class="btn btn-navy btn-sm" onclick="printCurrentWorkspace()">🖨️ طباعة الإحصائيات</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <h3 style="font-size:16px;font-weight:800;">⚖️ تفصيل الحاصلين على المعدل (≥ 10) ودون المعدل (&lt; 10) — ${TERMS.find(t=>t.id===currentTerm).name}</h3>
+            <span class="badge b-blue">إجمالي التلاميذ المقوّمين: ${totalEv}</span>
+          </div>
+
+          <div class="grid-2">
+            <div style="border:1.5px solid #10b981;border-top:5px solid #047857;border-radius:12px;padding:13px;background:var(--card-alt);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong style="font-size:14.5px;color:#047857;">✅ أكثر من أو يساوي 10 (≥ 10 / 20)</strong>
+                <span class="badge b-green" style="font-size:12px;">${passedStudents.length} تلميذ (${passedPct}%)</span>
+              </div>
+              <div class="bar-track" style="height:12px;margin-bottom:10px;">
+                <div class="bar-fill" style="width:${passedPct}%;background:#047857;"></div>
+              </div>
+              ${passedStudents.length === 0
+                ? `<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0;">لا يوجد تلاميذ في هذه الفئة</div>`
+                : `<div style="display:flex;flex-direction:column;gap:4px;max-height:240px;overflow-y:auto;">
+                    ${passedStudents.map((st, idx) => `
+                      <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;background:var(--card);border-radius:7px;font-size:12px;">
+                        <span><strong>${idx + 1}.</strong> ${esc(st.name)} <span style="font-size:10.5px;color:var(--muted);">(${esc(st.clsName)})</span></span>
+                        <strong style="color:#047857;">${st.avg.toFixed(2)}</strong>
+                      </div>
+                    `).join('')}
+                  </div>`
+              }
+            </div>
+
+            <div style="border:1.5px solid #f87171;border-top:5px solid #dc2626;border-radius:12px;padding:13px;background:var(--card-alt);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong style="font-size:14.5px;color:#dc2626;">⚠️ أقل من 10 (&lt; 10 / 20)</strong>
+                <span class="badge b-red" style="font-size:12px;">${failedStudents.length} تلميذ (${failedPct}%)</span>
+              </div>
+              <div class="bar-track" style="height:12px;margin-bottom:10px;">
+                <div class="bar-fill" style="width:${failedPct}%;background:#dc2626;"></div>
+              </div>
+              ${failedStudents.length === 0
+                ? `<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0;">لا يوجد تلاميذ أقل من 10</div>`
+                : `<div style="display:flex;flex-direction:column;gap:4px;max-height:240px;overflow-y:auto;">
+                    ${failedStudents.map((st, idx) => `
+                      <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;background:var(--card);border-radius:7px;font-size:12px;">
+                        <span><strong>${idx + 1}.</strong> ${esc(st.name)} <span style="font-size:10.5px;color:var(--muted);">(${esc(st.clsName)})</span></span>
+                        <strong style="color:#dc2626;">${st.avg.toFixed(2)}</strong>
+                      </div>
+                    `).join('')}
+                  </div>`
+              }
+            </div>
           </div>
         </div>
 
