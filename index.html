@@ -3020,17 +3020,6 @@
       showToast('✅ تم تحديث كلمة المرور ومزامنتها بنجاح');
     };
 
-    window.saveNewPassword = function() {
-      const p = document.getElementById('inp-new-pass').value.trim();
-      if (!p) return;
-      const prof = getActiveProfile();
-      prof.password = p;
-      saveProfilesRegistry();
-      localStorage.setItem(PASS_KEY, p);
-      closeModal();
-      showToast('تم تحديث كلمة المرور بنجاح');
-    };
-
     window.openAddYearModal = function() {
       openModal('إضافة سنة دراسية جديدة',
         `<input id="inp-yr-name" class="input" value="2027 / 2028" />`,
