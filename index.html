@@ -2977,11 +2977,47 @@
     };
 
     window.openChangePasswordModal = function() {
+      const prof = getActiveProfile();
+      const curPass = getAppPassword();
       openModal('🔒 تغيير كلمة مرور الأستاذ',
-        `<input id="inp-new-pass" class="input" placeholder="أدخل كلمة المرور الجديدة..." />`,
-        `<button class="btn" onclick="closeModal()">إلغاء</button>
-         <button class="btn btn-navy" onclick="saveNewPassword()">حفظ</button>`
+        `<div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:12px;color:var(--muted);">الأستاذ(ة): <strong>${esc(prof.teacher)}</strong> (${esc(prof.subject)})</div>
+          <div>
+            <label style="font-size:12px;font-weight:700;">كلمة المرور الجديدة:</label>
+            <input type="text" id="inp-new-pass" class="input" style="direction:ltr;text-align:center;font-size:15px;letter-spacing:1px;" placeholder="أدخل كلمة المرور الجديدة..." value="${esc(curPass)}" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;">تأكيد كلمة المرور الجديدة:</label>
+            <input type="text" id="inp-new-pass-confirm" class="input" style="direction:ltr;text-align:center;font-size:15px;letter-spacing:1px;" placeholder="أعد كتابة كلمة المرور..." value="${esc(curPass)}" onkeydown="if(event.key==='Enter') saveNewPassword()" />
+          </div>
+          <div id="pass-modal-err" style="color:#dc2626;font-size:12px;font-weight:700;min-height:16px;"></div>
+        </div>`,
+        `<button type="button" class="btn" onclick="closeModal()">إلغاء</button>
+         <button type="button" class="btn btn-navy" onclick="saveNewPassword()">💾 حفظ ومزامنة كلمة المرور</button>`
       );
+    };
+
+    window.saveNewPassword = function() {
+      const p1 = (document.getElementById('inp-new-pass')?.value || '').trim();
+      const p2 = (document.getElementById('inp-new-pass-confirm')?.value || '').trim();
+      const errEl = document.getElementById('pass-modal-err');
+      if (!p1) {
+        if (errEl) errEl.textContent = '⚠️ يرجى إدخال كلمة المرور الجديدة';
+        return;
+      }
+      if (p1 !== p2) {
+        if (errEl) errEl.textContent = '❌ كلمتا المرور غير متطابقتين';
+        return;
+      }
+      const prof = getActiveProfile();
+      prof.password = p1;
+      saveProfilesRegistry();
+      if (prof.id === 'prof_default') {
+        try { localStorage.setItem(PASS_KEY, p1); } catch (e) {}
+      }
+      persistStore(true);
+      closeModal();
+      showToast('✅ تم تحديث كلمة المرور ومزامنتها بنجاح');
     };
 
     window.saveNewPassword = function() {
