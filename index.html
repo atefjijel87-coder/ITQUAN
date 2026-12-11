@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
   <style>
     :root {
@@ -619,7 +620,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 540px;
+      max-width: 580px;
       max-height: 90vh;
       display: flex;
       flex-direction: column;
@@ -2722,6 +2723,7 @@
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm" onclick="printClassStatSlipsA4()">🗂️ قصاصات إحصاء الأقسام (A4)</button>
             <button class="btn btn-em btn-sm" onclick="exportToExcel()">📊 تصدير Excel</button>
             <button class="btn btn-navy btn-sm" onclick="printCurrentWorkspace()">🖨️ طباعة الإحصائيات</button>
           </div>
@@ -3267,10 +3269,11 @@
       showToast(`تم حذف ${ids.size} تلميذ(ة)`);
     };
 
-    // ==================== MODALS: EXPORT, VOICE, SYNC, LOGO ====================
+    // ==================== MODALS: RAQMANA, EXPORT, VOICE, SYNC, LOGO ====================
     let raqmanaWorkbook = null;
+    let raqmanaRawBuffer = null;
     let raqmanaFileName = '';
-    let raqmanaSheetsMeta = [];
+    window.raqmanaSheetsMeta = [];
 
     function normalizeArabicName(str) {
       return String(str || '')
@@ -3289,51 +3292,75 @@
       let headerRow = -1;
       let colLastName = -1, colFirstName = -1, colFullName = -1;
       let colEval = -1, colTest = -1, colExam = -1, colRemark = -1;
+      const allCols = [];
 
-      for (let r = range.s.r; r <= Math.min(range.e.r, 20); r++) {
+      for (let r = range.s.r; r <= Math.min(range.e.r, 25); r++) {
         let foundAny = false;
+        let rowLast = -1, rowFirst = -1, rowFull = -1;
+        let rowEval = -1, rowTest = -1, rowExam = -1, rowRemark = -1;
+
         for (let c = range.s.c; c <= range.e.c; c++) {
-          const cell = ws[XLSX.utils.encode_cell({ r, c })];
-          const val = normalizeArabicName(cell ? cell.v : '');
+          const cellTop = ws[XLSX.utils.encode_cell({ r, c })];
+          const cellSub = (r + 1 <= range.e.r) ? ws[XLSX.utils.encode_cell({ r: r + 1, c })] : null;
+          const vTop = normalizeArabicName(cellTop ? cellTop.v : '');
+          const vSub = normalizeArabicName(cellSub ? cellSub.v : '');
+          const val = `${vTop} ${vSub}`.trim();
           if (!val) continue;
-          if (/اللقب/.test(val) && !/والاسم|الاسم/.test(val)) { colLastName = c; foundAny = true; }
-          else if (/الاسم/.test(val) && !/اللقب/.test(val)) { colFirstName = c; foundAny = true; }
-          else if (/اللقب والاسم|الاسم واللقب|التلميذ/.test(val)) { colFullName = c; foundAny = true; }
-          else if (/التقويم|المراقبه/.test(val)) { colEval = c; foundAny = true; }
-          else if (/الفرض/.test(val)) { colTest = c; foundAny = true; }
-          else if (/الاختبار|الامتحان/.test(val)) { colExam = c; foundAny = true; }
-          else if (/الملاحظه|التقدير/.test(val)) { colRemark = c; foundAny = true; }
+
+          if (/اللقب/.test(vTop) && !/والاسم|الاسم/.test(vTop)) { rowLast = c; foundAny = true; }
+          else if (/الاسم/.test(vTop) && !/اللقب/.test(vTop)) { rowFirst = c; foundAny = true; }
+          else if (/اللقب والاسم|الاسم واللقب|التلميذ/.test(vTop)) { rowFull = c; foundAny = true; }
+
+          if (rowEval === -1 && /التقويم|تقويم|المستمر|اعمال تطبيقيه|تطبيقيه|نقطه المراقبه/.test(val)) { rowEval = c; foundAny = true; }
+          if (rowTest === -1 && /الفرض|فرض/.test(val)) { rowTest = c; foundAny = true; }
+          if (rowExam === -1 && /الاختبار|اختبار|الامتحان|امتحان/.test(val)) { rowExam = c; foundAny = true; }
+          if (rowRemark === -1 && /الملاحظه|ملاحظه|التقدير|تقدير|ارشادات/.test(val)) { rowRemark = c; foundAny = true; }
         }
-        if (foundAny && (colLastName !== -1 || colFullName !== -1) && (colEval !== -1 || colTest !== -1 || colExam !== -1)) {
+
+        if (foundAny && (rowLast !== -1 || rowFull !== -1) && (rowEval !== -1 || rowTest !== -1 || rowExam !== -1)) {
           headerRow = r;
+          colLastName = rowLast;
+          colFirstName = rowFirst;
+          colFullName = rowFull;
+          colEval = rowEval;
+          colTest = rowTest;
+          colExam = rowExam;
+          colRemark = rowRemark;
+
+          for (let c = range.s.c; c <= range.e.c; c++) {
+            const c1 = normalizeArabicName(ws[XLSX.utils.encode_cell({ r, c })]?.v);
+            const c2 = (r + 1 <= range.e.r) ? normalizeArabicName(ws[XLSX.utils.encode_cell({ r: r + 1, c })]?.v) : '';
+            const label = (c1 && c2 && c1 !== c2) ? `${c1} - ${c2}` : (c1 || c2 || `عمود ${XLSX.utils.encode_col(c)}`);
+            allCols.push({ index: c, colLetter: XLSX.utils.encode_col(c), label });
+          }
           break;
         }
       }
-      return { headerRow, colLastName, colFirstName, colFullName, colEval, colTest, colExam, colRemark, range };
+      return { headerRow, colLastName, colFirstName, colFullName, colEval, colTest, colExam, colRemark, allCols, range };
     }
 
     window.openRaqmanaModal = function() {
       raqmanaWorkbook = null;
-      raqmanaSheetsMeta = [];
-      const classes = getClasses();
+      raqmanaRawBuffer = null;
+      window.raqmanaSheetsMeta = [];
       const termName = TERMS.find(t => t.id === currentTerm).name;
       openModal('📥 استيراد وملء ملف الرقمنة مباشرة',
         `<div style="display:flex;flex-direction:column;gap:10px;">
           <div style="padding:10px 12px;background:var(--bg);border-radius:10px;border:1px solid var(--border-soft);font-size:12px;line-height:1.6;">
-            <strong>آلية العمل:</strong> ارفع ملف Excel الخاص بمنصة الرقمنة (<code>.xlsx</code> أو <code>.xls</code>)، وسيقوم البرنامج بمطابقة أسماء التلاميذ وتعبئة أعمدة <strong>التقويم المستمر، الفرض، والاختبار</strong> (${termName}) مع الحفاظ التام على بنية الملف الأصلي وأرقام التعريف.
+            <strong>🔒 حماية البنية الوزارية (100%):</strong> ارفع ملف الرقمنة الأصلي (<code>.xlsx</code>)، وسيتم حقن النقاط مباشرة داخل خلايا XML الأصلية دون تغيير الأنماط أو الحماية أو البنية الداخلية للملف الوزاري.
           </div>
           <label class="btn btn-navy" style="cursor:pointer;padding:10px;">
-            📂 اختيار ملف الرقمنة (.xlsx / .xls)
+            📂 اختيار ملف الرقمنة الوزاري (.xlsx)
             <input type="file" accept=".xlsx,.xls" style="display:none" onchange="handleRaqmanaFileUpload(event)" />
           </label>
-          <div id="raqmana-analysis" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div id="raqmana-analysis" style="display:flex;flex-direction:column;gap:10px;"></div>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;">
             <input type="checkbox" id="raqmana-import-students" />
             <span>استيراد أسماء التلاميذ غير الموجودين من ملف الرقمنة إلى البرنامج أيضاً</span>
           </label>
         </div>`,
         `<button class="btn" onclick="closeModal()">إغلاق</button>
-         <button id="raqmana-export-btn" class="btn btn-em" disabled style="opacity:0.5;" onclick="fillAndDownloadRaqmana()">⚡ ملء وتحميل ملف الرقمنة الجاهز</button>`
+         <button id="raqmana-export-btn" class="btn btn-em" disabled style="opacity:0.5;" onclick="fillAndDownloadRaqmana()">⚡ ملء وتحميل ملف الرقمنة الأصلي</button>`
       );
     };
 
@@ -3342,38 +3369,61 @@
       const box = document.getElementById('raqmana-analysis');
       if (!file || !box) return;
       if (typeof XLSX === 'undefined') {
-        box.innerHTML = `<div style="color:#dc2626;font-size:12px;font-weight:700;">مكتبة Excel قيد التحميل، أعد المحاولة بعد ثوانٍ.</div>`;
+        box.innerHTML = `<div style="color:#dc2626;font-size:12px;font-weight:700;">مكتبة التحليل قيد التحميل، أعد المحاولة بعد ثوانٍ.</div>`;
         return;
       }
       raqmanaFileName = file.name;
       const reader = new FileReader();
       reader.onload = e => {
         try {
-          raqmanaWorkbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellStyles: true });
+          raqmanaRawBuffer = e.target.result;
+          raqmanaWorkbook = XLSX.read(new Uint8Array(raqmanaRawBuffer), {
+            type: 'array',
+            cellStyles: true,
+            cellNF: true,
+            cellFormula: true
+          });
           const classes = getClasses();
-          raqmanaSheetsMeta = raqmanaWorkbook.SheetNames.map((shName, sIdx) => {
+          window.raqmanaSheetsMeta = raqmanaWorkbook.SheetNames.map((shName, sIdx) => {
             const ws = raqmanaWorkbook.Sheets[shName];
             const cols = detectRaqmanaColumns(ws);
             const normSh = normalizeArabicName(shName);
             const matchedCls = classes.find(c => normSh.includes(normalizeArabicName(c.name)) || normalizeArabicName(c.name).includes(normSh)) || classes[sIdx] || classes[0];
-            return { shName, cols, matchedClassId: matchedCls ? matchedCls.id : '' };
+            return { shName, sheetIndex: sIdx, cols, matchedClassId: matchedCls ? matchedCls.id : '' };
           });
 
+          const buildColSelect = (m, idx, fieldKey, labelText) => {
+            const curVal = m.cols[fieldKey];
+            const opts = [
+              `<option value="-1" ${curVal === -1 ? 'selected' : ''}>— تجاهل —</option>`,
+              ...(m.cols.allCols || []).map(col => `<option value="${col.index}" ${curVal === col.index ? 'selected' : ''}>[${col.colLetter}] ${esc(col.label)}</option>`)
+            ].join('');
+            return `
+              <div style="display:flex;flex-direction:column;gap:2px;">
+                <span style="font-size:10.5px;font-weight:700;color:var(--muted);">${labelText}</span>
+                <select class="select" style="padding:4px 6px;font-size:11px;" onchange="window.raqmanaSheetsMeta[${idx}].cols.${fieldKey}=Number(this.value)">${opts}</select>
+              </div>
+            `;
+          };
+
           box.innerHTML = `
-            <div style="font-size:12.5px;font-weight:800;color:var(--emerald);">✅ تم تحليل الملف: ${esc(file.name)} (${raqmanaSheetsMeta.length} ورقة)</div>
-            ${raqmanaSheetsMeta.map((m, idx) => `
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--card-alt);border:1px solid var(--border-soft);border-radius:9px;flex-wrap:wrap;">
-                <div style="font-size:12px;">
-                  <strong>ورقة: ${esc(m.shName)}</strong>
-                  <div style="font-size:11px;color:var(--muted);">
-                    ${m.cols.headerRow >= 0
-                      ? `الأعمدة المكتشفة: ${m.cols.colEval>=0?'التقويم ':''}${m.cols.colTest>=0?'الفرض ':''}${m.cols.colExam>=0?'الاختبار':''}`
-                      : '⚠️ لم يتم التعرف على ترويسة الجدول تلقائياً'}
-                  </div>
+            <div style="font-size:12.5px;font-weight:800;color:var(--emerald);">✅ تم تحليل الملف: ${esc(file.name)} (${window.raqmanaSheetsMeta.length} ورقة)</div>
+            ${window.raqmanaSheetsMeta.map((m, idx) => `
+              <div style="padding:10px;background:var(--card-alt);border:1px solid var(--border-soft);border-radius:10px;display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <strong style="font-size:12.5px;color:var(--navy);">📄 ورقة: ${esc(m.shName)}</strong>
+                  <select class="select" style="width:145px;padding:5px 8px;font-size:12px;" onchange="window.raqmanaSheetsMeta[${idx}].matchedClassId=this.value">
+                    ${classes.map(c => `<option value="${c.id}" ${c.id===m.matchedClassId?'selected':''}>فوج ${esc(c.name)}</option>`).join('')}
+                  </select>
                 </div>
-                <select class="select" style="width:140px;font-size:12px;" onchange="raqmanaSheetsMeta[${idx}].matchedClassId=this.value">
-                  ${classes.map(c => `<option value="${c.id}" ${c.id===m.matchedClassId?'selected':''}>فوج ${esc(c.name)}</option>`).join('')}
-                </select>
+                ${m.cols.headerRow >= 0 ? `
+                  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+                    ${buildColSelect(m, idx, 'colEval', '📋 عمود التقويم المستمر:')}
+                    ${buildColSelect(m, idx, 'colTest', '📝 عمود الفرض:')}
+                    ${buildColSelect(m, idx, 'colExam', '🎓 عمود الاختبار:')}
+                    ${buildColSelect(m, idx, 'colRemark', '💬 عمود الملاحظة:')}
+                  </div>
+                ` : `<div style="font-size:11.5px;color:#dc2626;font-weight:700;">⚠️ لم يتم التعرف على ترويسة الجدول تلقائياً في هذه الورقة</div>`}
               </div>
             `).join('')}
           `;
@@ -3386,18 +3436,86 @@
       reader.readAsArrayBuffer(file);
     };
 
-    window.fillAndDownloadRaqmana = function() {
-      if (!raqmanaWorkbook || !raqmanaSheetsMeta.length) return;
+    function patchSheetXmlCellInPlace(xmlDoc, rowNumber1Based, colIndex0Based, value, isString = false) {
+      const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+      const colLetter = XLSX.utils.encode_col(colIndex0Based);
+      const cellRef = `${colLetter}${rowNumber1Based}`;
+      const sheetData = xmlDoc.getElementsByTagNameNS(NS, 'sheetData')[0] || xmlDoc.getElementsByTagName('sheetData')[0];
+      if (!sheetData) return;
+
+      let targetRow = null;
+      const rows = sheetData.getElementsByTagNameNS(NS, 'row');
+      for (let i = 0; i < rows.length; i++) {
+        if (Number(rows[i].getAttribute('r')) === rowNumber1Based) {
+          targetRow = rows[i];
+          break;
+        }
+      }
+      if (!targetRow) return;
+
+      let targetCell = null;
+      let nextCell = null;
+      let sampleStyleAttr = null;
+      const cells = targetRow.getElementsByTagNameNS(NS, 'c');
+      for (let i = 0; i < cells.length; i++) {
+        const ref = cells[i].getAttribute('r') || '';
+        if (ref === cellRef) {
+          targetCell = cells[i];
+          break;
+        }
+        const decoded = XLSX.utils.decode_cell(ref);
+        if (!sampleStyleAttr && cells[i].hasAttribute('s') && decoded.c >= 2) {
+          sampleStyleAttr = cells[i].getAttribute('s');
+        }
+        if (decoded.c > colIndex0Based && !nextCell) {
+          nextCell = cells[i];
+        }
+      }
+
+      if (!targetCell) {
+        targetCell = xmlDoc.createElementNS(NS, 'c');
+        targetCell.setAttribute('r', cellRef);
+        if (sampleStyleAttr) targetCell.setAttribute('s', sampleStyleAttr);
+        if (nextCell) targetRow.insertBefore(targetCell, nextCell);
+        else targetRow.appendChild(targetCell);
+      }
+
+      // إزالة أي صيغة سابقة أو أطفال قدامى مع الإبقاء التام على خاصية التنسيق s
+      while (targetCell.firstChild) {
+        targetCell.removeChild(targetCell.firstChild);
+      }
+
+      if (isString) {
+        targetCell.setAttribute('t', 'inlineStr');
+        const isEl = xmlDoc.createElementNS(NS, 'is');
+        const tEl = xmlDoc.createElementNS(NS, 't');
+        tEl.textContent = String(value);
+        isEl.appendChild(tEl);
+        targetCell.appendChild(isEl);
+      } else {
+        targetCell.removeAttribute('t');
+        const vEl = xmlDoc.createElementNS(NS, 'v');
+        vEl.textContent = String(Number(value));
+        targetCell.appendChild(vEl);
+      }
+    }
+
+    window.fillAndDownloadRaqmana = async function() {
+      if (!raqmanaWorkbook || !raqmanaRawBuffer || !window.raqmanaSheetsMeta.length) return;
       const shouldImportMissing = document.getElementById('raqmana-import-students')?.checked;
       let filledCount = 0;
       let importedCount = 0;
 
-      raqmanaSheetsMeta.forEach(meta => {
+      // تجميع التعديلات لكل ورقة
+      const patchesPerSheet = new Map();
+
+      window.raqmanaSheetsMeta.forEach(meta => {
         const ws = raqmanaWorkbook.Sheets[meta.shName];
         const cls = getClasses().find(c => c.id === meta.matchedClassId);
         const { headerRow, colLastName, colFirstName, colFullName, colEval, colTest, colExam, colRemark, range } = meta.cols;
         if (!ws || !cls || headerRow < 0) return;
 
+        const sheetPatches = [];
         const studentMap = new Map();
         cls.students.forEach(st => {
           const norm = normalizeArabicName(st.name);
@@ -3437,21 +3555,16 @@
           if (st) {
             const t = st.terms[currentTerm];
             const calc = calcTerm(t);
-            const setNumCell = (c, val) => {
-              if (c < 0 || val === null || val === undefined || val === '') return;
-              const addr = XLSX.utils.encode_cell({ r, c });
-              ws[addr] = { t: 'n', v: Number(val) };
-            };
-            if (colEval >= 0 && calc.evalSum > 0) setNumCell(colEval, calc.evalSum);
-            if (colTest >= 0 && t.test !== null && t.test !== '') setNumCell(colTest, t.test);
-            if (colExam >= 0 && t.exam !== null && t.exam !== '') setNumCell(colExam, t.exam);
-            if (colRemark >= 0 && calc.remark && calc.remark !== '—') {
-              const rAddr = XLSX.utils.encode_cell({ r, c: colRemark });
-              ws[rAddr] = { t: 's', v: calc.remark };
-            }
+            const row1Based = r + 1;
+            if (colEval >= 0) sheetPatches.push({ row1: row1Based, col0: colEval, val: calc.evalSum, isStr: false });
+            if (colTest >= 0 && t.test !== null && t.test !== '') sheetPatches.push({ row1: row1Based, col0: colTest, val: Number(t.test), isStr: false });
+            if (colExam >= 0 && t.exam !== null && t.exam !== '') sheetPatches.push({ row1: row1Based, col0: colExam, val: Number(t.exam), isStr: false });
+            if (colRemark >= 0 && calc.remark && calc.remark !== '—') sheetPatches.push({ row1: row1Based, col0: colRemark, val: calc.remark, isStr: true });
             filledCount++;
           }
         }
+
+        patchesPerSheet.set(meta.sheetIndex, sheetPatches);
       });
 
       if (importedCount > 0) {
@@ -3460,9 +3573,81 @@
       }
 
       const outName = raqmanaFileName.replace(/\.(xlsx|xls)$/i, '') + '_مملوء_الإتقان.xlsx';
-      XLSX.writeFile(raqmanaWorkbook, outName);
+
+      // التعديل المباشر داخل أرشيف XLSX الأصلي للحفاظ على 100% من الخصائص الوزارية
+      if (typeof JSZip !== 'undefined' && /\.xlsx$/i.test(raqmanaFileName)) {
+        try {
+          const zip = await JSZip.loadAsync(raqmanaRawBuffer);
+          const wbXmlStr = await zip.file('xl/workbook.xml').async('string');
+          const relsXmlStr = await zip.file('xl/_rels/workbook.xml.rels').async('string');
+
+          const parser = new DOMParser();
+          const serializer = new XMLSerializer();
+          const wbDoc = parser.parseFromString(wbXmlStr, 'application/xml');
+          const relsDoc = parser.parseFromString(relsXmlStr, 'application/xml');
+
+          const relMap = new Map();
+          const relNodes = relsDoc.getElementsByTagName('Relationship');
+          for (let i = 0; i < relNodes.length; i++) {
+            const id = relNodes[i].getAttribute('Id');
+            let target = relNodes[i].getAttribute('Target') || '';
+            if (target.startsWith('/')) target = target.slice(1);
+            else if (!target.startsWith('xl/')) target = 'xl/' + target;
+            relMap.set(id, target);
+          }
+
+          const sheetNodes = wbDoc.getElementsByTagName('sheet');
+          for (let sIdx = 0; sIdx < sheetNodes.length; sIdx++) {
+            const patches = patchesPerSheet.get(sIdx);
+            if (!patches || !patches.length) continue;
+            const rId = sheetNodes[sIdx].getAttribute('r:id') || sheetNodes[sIdx].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+            const sheetPath = relMap.get(rId) || `xl/worksheets/sheet${sIdx + 1}.xml`;
+            const sheetFile = zip.file(sheetPath);
+            if (!sheetFile) continue;
+
+            const shXmlStr = await sheetFile.async('string');
+            const shDoc = parser.parseFromString(shXmlStr, 'application/xml');
+            patches.forEach(p => patchSheetXmlCellInPlace(shDoc, p.row1, p.col0, p.val, p.isStr));
+            zip.file(sheetPath, serializer.serializeToString(shDoc));
+          }
+
+          const outBlob = await zip.generateAsync({
+            type: 'blob',
+            mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            compression: 'DEFLATE'
+          });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(outBlob);
+          a.download = outName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          closeModal();
+          showToast(`✅ تم حقن نقاط ${filledCount} تلميذ داخل الملف الوزاري مع الحفاظ على 100% من خصائصه`);
+          return;
+        } catch (zipErr) {
+          console.warn('ZIP XML patch fallback:', zipErr);
+        }
+      }
+
+      // بديل احتياطي لملفات .xls القديمة
+      window.raqmanaSheetsMeta.forEach(meta => {
+        const ws = raqmanaWorkbook.Sheets[meta.shName];
+        const patches = patchesPerSheet.get(meta.sheetIndex) || [];
+        patches.forEach(p => {
+          const addr = XLSX.utils.encode_cell({ r: p.row1 - 1, c: p.col0 });
+          if (ws[addr]) {
+            delete ws[addr].f; delete ws[addr].w;
+            ws[addr].t = p.isStr ? 's' : 'n';
+            ws[addr].v = p.val;
+          } else {
+            ws[addr] = { t: p.isStr ? 's' : 'n', v: p.val };
+          }
+        });
+      });
+      XLSX.writeFile(raqmanaWorkbook, outName, { bookType: 'xlsx', cellStyles: true });
       closeModal();
-      showToast(`✅ تم ملء نقاط ${filledCount} تلميذ وتحميل ملف الرقمنة بنجاح`);
+      showToast(`✅ تم ملء النقاط لـ ${filledCount} تلميذ بنجاح`);
     };
 
     window.openExportModal = function() {
@@ -3482,7 +3667,6 @@
       const classes = getClasses();
       const termName = TERMS.find(t => t.id === currentTerm).name;
 
-      // بناء ملف Excel أصلي بصيغة SpreadsheetML (XML) منسق بالكامل ويدعم تعدد الأوراق والـ RTL والحدود والألوان 100% دون الحاجة لأي مكتبة خارجية
       const xmlEsc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       const getExcelTierStyle = (avg) => {
         if (avg === null) return 'sCell';
@@ -3579,7 +3763,6 @@
         `;
       });
 
-      // ورقة الإحصائيات وقوائم التلاميذ حسب كل تقدير
       const cats = [
         { name: 'امتياز', style: 'sGreen' },
         { name: 'تهنئة', style: 'sGreen' },
@@ -3701,6 +3884,110 @@
         </head>
         <body>
           <div class="main-wrap">${clone.innerHTML}</div>
+        </body>
+        </html>`);
+      win.document.close();
+      win.focus();
+      setTimeout(() => { try { win.print(); } catch (e) {} }, 350);
+    };
+
+    window.printClassStatSlipsA4 = function() {
+      const yr = getActiveYear();
+      const classes = getClasses();
+      const termName = TERMS.find(t => t.id === currentTerm).name;
+      const cats = [
+        { name: 'امتياز', col: '#047857' },
+        { name: 'تهنئة', col: '#16a34a' },
+        { name: 'تشجيع', col: '#0284c7' },
+        { name: 'لوحة شرف', col: '#2563eb' },
+        { name: 'مقبول', col: '#d97706' },
+        { name: 'دون المتوسط', col: '#ea580c' },
+        { name: 'ضعيف', col: '#dc2626' }
+      ];
+
+      const slipsHtml = classes.map(cls => {
+        const s = getClassStats(cls, currentTerm);
+        const failedCount = s.evalCount - s.passed;
+        const failRate = s.evalCount ? +((failedCount / s.evalCount) * 100).toFixed(1) : null;
+        return `
+          <div class="stat-slip">
+            <div class="ss-hdr">${esc(yr.school)} | ${esc(yr.name)}</div>
+            <div class="ss-sub">بطاقة إحصاء فوج: <strong>${esc(cls.name)}</strong> — ${esc(termName)} (${esc(yr.subject)})</div>
+            <div class="ss-kpis">
+              <div><span>العدد المقوّم</span><strong>${s.evalCount} / ${s.count}</strong></div>
+              <div><span>المعدل العام</span><strong>${s.avg !== null ? s.avg.toFixed(2) : '—'}</strong></div>
+              <div><span>أعلى معدل</span><strong style="color:#047857;">${s.max !== null ? s.max.toFixed(2) : '—'}</strong></div>
+              <div><span>أدنى معدل</span><strong style="color:#dc2626;">${s.min !== null ? s.min.toFixed(2) : '—'}</strong></div>
+            </div>
+            <div class="ss-pass-row">
+              <div class="ss-pass-ok">✅ ≥ 10: <strong>${s.passed}</strong> (${s.passRate !== null ? s.passRate + '%' : '—'})</div>
+              <div class="ss-pass-no">⚠️ &lt; 10: <strong>${failedCount}</strong> (${failRate !== null ? failRate + '%' : '—'})</div>
+            </div>
+            <table class="ss-tbl">
+              <thead>
+                <tr>
+                  ${cats.map(c => `<th style="color:${c.col};">${c.name}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  ${cats.map(c => `<td><strong>${s.dist[c.name] || 0}</strong></td>`).join('')}
+                </tr>
+                <tr>
+                  ${cats.map(c => {
+                    const cnt = s.dist[c.name] || 0;
+                    const pct = s.evalCount ? ((cnt / s.evalCount) * 100).toFixed(0) + '%' : '0%';
+                    return `<td style="font-size:8.5px;color:#475569;">${pct}</td>`;
+                  }).join('')}
+                </tr>
+              </tbody>
+            </table>
+            <div class="ss-foot">
+              <span>الأستاذ: ${esc(yr.teacher)}</span>
+              <span>إمضاء الإدارة: ......................</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast('⚠️ يرجى السماح بالنوافذ المنبثقة للطباعة');
+        return;
+      }
+      win.document.open();
+      win.document.write(`<!DOCTYPE html>
+        <html lang="ar" dir="rtl">
+        <head>
+          <meta charset="UTF-8" />
+          <title>قصاصات إحصائيات الأقسام — ${esc(termName)}</title>
+          <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
+          <style>
+            @page { size: A4 portrait; margin: 8mm; }
+            * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { font-family: 'Cairo', Tahoma, Arial, sans-serif; background: #ffffff; color: #0f172a; }
+            .page-title { text-align: center; font-size: 13px; font-weight: 800; color: #0f2c4c; margin-bottom: 6mm; padding-bottom: 3mm; border-bottom: 2px solid #c9a24b; }
+            .slips-a4-grid { display: grid; grid-template-columns: 1fr; gap: 6mm; }
+            .stat-slip { border: 1.5px solid #0f2c4c; border-right: 7px solid #0e6b4e; border-radius: 10px; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+            .ss-hdr { background: #0f2c4c; color: #ffffff; text-align: center; padding: 4px 8px; font-size: 10.5px; font-weight: 700; }
+            .ss-sub { background: #ebf3fa; color: #0f2c4c; text-align: center; padding: 4px 8px; font-size: 11px; border-bottom: 1px solid #cbd5e1; }
+            .ss-kpis { display: grid; grid-template-columns: repeat(4, 1fr); background: #f8fafc; border-bottom: 1px solid #cbd5e1; text-align: center; }
+            .ss-kpis > div { padding: 5px 4px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; }
+            .ss-kpis > div:last-child { border-left: none; }
+            .ss-kpis span { font-size: 9.5px; color: #64748b; font-weight: 700; }
+            .ss-kpis strong { font-size: 12.5px; color: #0f2c4c; font-weight: 800; }
+            .ss-pass-row { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-size: 11px; border-bottom: 1px solid #cbd5e1; }
+            .ss-pass-ok { background: #ecfdf5; color: #065f46; padding: 4px 8px; border-left: 1px solid #cbd5e1; }
+            .ss-pass-no { background: #fef2f2; color: #991b1b; padding: 4px 8px; }
+            .ss-tbl { width: 100%; border-collapse: collapse; text-align: center; font-size: 10px; }
+            .ss-tbl th { background: #f1f5f9; padding: 3px 2px; border: 1px solid #cbd5e1; font-weight: 800; }
+            .ss-tbl td { padding: 3px 2px; border: 1px solid #cbd5e1; background: #ffffff; }
+            .ss-foot { display: flex; justify-content: space-between; padding: 4px 10px; background: #f8fafc; font-size: 10px; font-weight: 700; color: #334155; }
+          </style>
+        </head>
+        <body>
+          <div class="page-title">بطاقات الإحصاء الفصلي حسب الأفواج — ${esc(termName)} (${esc(yr.name)})</div>
+          <div class="slips-a4-grid">${slipsHtml}</div>
         </body>
         </html>`);
       win.document.close();
