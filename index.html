@@ -735,7 +735,6 @@
         <input type="password" id="lock-pass-input" class="input" style="text-align:center;font-size:16px;letter-spacing:2px;" placeholder="••••" onkeydown="if(event.key==='Enter') unlockApp()" />
         <div id="lock-error" style="color:#dc2626;font-size:12px;font-weight:700;min-height:18px;"></div>
         <button class="btn btn-navy" style="width:100%;padding:10px;" onclick="unlockApp()">🔓 دخول الأستاذ</button>
-        <div style="font-size:11px;color:var(--muted);">كلمة المرور الافتراضية: <strong>2026</strong></div>
       </div>
 
       <div id="parent-login-panel" style="width:100%;display:none;flex-direction:column;gap:8px;margin-top:4px;">
@@ -1169,6 +1168,7 @@
     function persistStore(immediateCloud = false) {
       ensureAllStudentPins();
       const prof = getActiveProfile();
+      store.teacherPassword = prof.password || store.teacherPassword || getAppPassword();
       try { localStorage.setItem(prof.storageKey || STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
       const nowStr = new Date().toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' });
       lastSyncText = `محفوظ (${nowStr})`;
@@ -1222,9 +1222,11 @@
             Object.entries(remoteAllStores).forEach(([pid, stObj]) => {
               const targetProf = profiles.find(p => p.id === pid);
               if (targetProf && stObj && stObj.years) {
+                if (stObj.teacherPassword) targetProf.password = stObj.teacherPassword;
                 try { localStorage.setItem(targetProf.storageKey || STORAGE_KEY, JSON.stringify(stObj)); } catch (e) {}
               }
             });
+            saveProfilesRegistry();
             if (remoteAllStores[activeProfileId] && remoteAllStores[activeProfileId].years) {
               store = remoteAllStores[activeProfileId];
               ensureAllStudentPins();
@@ -1236,6 +1238,11 @@
           const incoming = JSON.parse(data.payload);
           if (incoming && incoming.years && incoming.activeYearId) {
             store = incoming;
+            if (store.teacherPassword) {
+              const p = getActiveProfile();
+              p.password = store.teacherPassword;
+              saveProfilesRegistry();
+            }
             ensureAllStudentPins();
             localStorage.setItem(getActiveProfile().storageKey || STORAGE_KEY, JSON.stringify(store));
             applied = true;
@@ -1335,7 +1342,9 @@
 
     function getAppPassword() {
       const prof = getActiveProfile();
-      return prof.password || localStorage.getItem(PASS_KEY) || '2026';
+      if (prof && prof.password) return String(prof.password);
+      if (store && store.teacherPassword) return String(store.teacherPassword);
+      return localStorage.getItem(PASS_KEY) || '2026';
     }
 
     window.setLockRole = function(role) {
@@ -3011,13 +3020,14 @@
       }
       const prof = getActiveProfile();
       prof.password = p1;
+      store.teacherPassword = p1;
       saveProfilesRegistry();
       if (prof.id === 'prof_default') {
         try { localStorage.setItem(PASS_KEY, p1); } catch (e) {}
       }
       persistStore(true);
       closeModal();
-      showToast('✅ تم تحديث كلمة المرور ومزامنتها بنجاح');
+      showToast('✅ تم حفظ كلمة المرور الجديدة (' + p1 + ') ومزامنتها بنجاح');
     };
 
     window.openAddYearModal = function() {
