@@ -1,0 +1,3789 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f2c4c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="الإتقان" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="pwa-icon" rel="icon" type="image/png" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+  <title>الإتقان — برنامج الحاسوب والهاتف المزامن</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+  <style>
+    :root {
+      --navy: #0f2c4c;
+      --navy-dark: #091d34;
+      --emerald: #0e6b4e;
+      --emerald-light: #138964;
+      --gold: #c9a24b;
+      --gold-light: #edd38e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --shadow: 0 2px 12px rgba(15, 44, 76, 0.07);
+      --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #090f1a;
+      --card: #111b2e;
+      --card-alt: #162238;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #263652;
+      --border-soft: #1e2c45;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-brand { font-family: 'Amiri', 'Cairo', Georgia, serif; }
+
+    /* ==================== DUAL LOGIN / LOCK OVERLAY ==================== */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, var(--emerald) 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .lock-overlay.open { display: flex; }
+    .lock-box {
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .lock-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      background: #ffffff;
+      object-fit: cover;
+    }
+    .role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+    .role-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 8px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .role-btn.active-teacher { background: var(--navy); color: #ffffff; }
+    .role-btn.active-parent { background: var(--emerald); color: #ffffff; }
+
+    /* ==================== HEADER & NAV ==================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(90deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: #ffffff;
+      border-bottom: 2.5px solid var(--gold);
+      box-shadow: 0 4px 16px rgba(9, 29, 52, 0.22);
+    }
+    .header-top {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo-trigger { background: none; border: none; padding: 0; cursor: pointer; flex-shrink: 0; display: flex; }
+    .itqan-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: #ffffff;
+      object-fit: cover;
+    }
+    .brand-text-title { font-size: 16px; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .brand-text-sub { font-size: 11px; color: #cbd5e1; font-weight: 600; }
+    .header-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+    .h-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .h-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .h-btn-emerald { background: var(--emerald); border-color: #34d399; }
+    .h-btn-gold { background: var(--gold); color: var(--navy-dark); border-color: var(--gold-light); }
+    .h-btn-danger { background: rgba(220, 38, 38, 0.85); border-color: #fca5a5; }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+      cursor: pointer;
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .sync-dot.offline { background: #f59e0b; }
+
+    .desktop-nav { background: rgba(9, 29, 52, 0.65); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+    .desktop-nav-inner { max-width: 1380px; margin: 0 auto; padding: 0 14px; display: flex; gap: 2px; overflow-x: auto; }
+    .d-tab {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: #cbd5e1;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .d-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+    .d-tab.active { color: var(--gold-light); border-bottom-color: var(--gold); background: rgba(201, 162, 75, 0.12); }
+
+    /* ==================== MAIN WRAP & RESPONSIVE ==================== */
+    .main-wrap {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    body.mode-mobile .main-wrap { max-width: 480px; padding: 12px 12px 86px; }
+    body.mode-mobile .desktop-nav { display: none; }
+    body.mode-mobile .mobile-bottom-nav { display: grid; }
+    body.mode-mobile .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    body.mode-mobile .grid-3, body.mode-mobile .grid-2 { grid-template-columns: 1fr; }
+
+    body.mode-desktop .main-wrap { max-width: 1380px; padding-bottom: 36px; }
+    body.mode-desktop .desktop-nav { display: block; }
+    body.mode-desktop .mobile-bottom-nav { display: none; }
+
+    @media (max-width: 900px) {
+      body:not(.mode-desktop) .desktop-nav { display: none; }
+      body:not(.mode-desktop) .mobile-bottom-nav { display: grid; }
+      body:not(.mode-desktop) .main-wrap { padding: 12px 12px 86px; }
+      body:not(.mode-desktop) .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      body:not(.mode-desktop) .grid-3, body:not(.mode-desktop) .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: var(--card);
+      border-top: 2px solid var(--gold);
+      grid-template-columns: repeat(9, 1fr);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14);
+    }
+    .m-tab {
+      background: none;
+      border: none;
+      padding: 6px 1px;
+      font-family: inherit;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .m-tab.active { color: var(--emerald); background: rgba(14, 107, 78, 0.08); }
+    body.dark .m-tab.active { color: var(--gold-light); background: rgba(201, 162, 75, 0.12); }
+    .m-tab-ico { font-size: 14px; line-height: 1.1; }
+
+    /* ==================== CARDS, BUTTONS & TABLES ==================== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, var(--emerald) 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      border: 1.5px solid rgba(201, 162, 75, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 8px 24px rgba(15, 44, 76, 0.18);
+    }
+    .hero-info { display: flex; align-items: center; gap: 14px; }
+    .hero-logo { width: 70px; height: 70px; border-width: 3px; }
+
+    .sync-banner {
+      background: var(--card);
+      border: 1.5px solid var(--emerald);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .room-chip {
+      font-family: monospace;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--navy);
+      direction: ltr;
+      display: inline-block;
+    }
+    body.dark .room-chip { color: var(--gold-light); }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-top: 3.5px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi.em { border-top-color: var(--emerald); }
+    .kpi.gd { border-top-color: var(--gold); }
+    .kpi-lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .kpi-num { font-size: 24px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+    body.dark .kpi-num { color: #ffffff; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+    .pill-bar {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+    }
+    .pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--navy); color: #ffffff; }
+    .pill.active-em { background: var(--emerald); color: #ffffff; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn:hover { filter: brightness(0.96); }
+    .btn-navy { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .btn-em { background: var(--emerald); color: #ffffff; border-color: var(--emerald); }
+    .btn-gold { background: var(--gold); color: var(--navy-dark); border-color: var(--gold); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    body.dark .btn-danger { background: rgba(220, 38, 38, 0.22); color: #fca5a5; border-color: rgba(220, 38, 38, 0.4); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+
+    .input, .select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--emerald); background: var(--card); }
+
+    .num-cell-input {
+      width: 58px;
+      text-align: center;
+      padding: 5px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .num-cell-input:focus { border-color: var(--emerald); background: var(--card); outline: none; }
+
+    .table-wrap { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid var(--border-soft); background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 10px 8px;
+      text-align: center;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--gold);
+    }
+    th.right, td.right { text-align: right; }
+    td { padding: 8px; text-align: center; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+    tbody tr:nth-child(even) { background: var(--card-alt); }
+    tbody tr:hover { background: rgba(14, 107, 78, 0.06); }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .b-green { background: #d1fae5; color: #065f46; }
+    .b-blue { background: #dbeafe; color: #1e40af; }
+    .b-amber { background: #fef3c7; color: #92400e; }
+    .b-red { background: #fee2e2; color: #991b1b; }
+    .b-gray { background: #e2e8f0; color: #475569; }
+    body.dark .b-green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    body.dark .b-blue { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+    body.dark .b-amber { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    body.dark .b-red { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    body.dark .b-gray { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+
+    /* Mobile Touch Cards */
+    .m-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .st-card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .st-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border-soft); }
+    .stepper-row { display: flex; align-items: center; justify-content: space-between; background: var(--bg); padding: 6px 10px; border-radius: 9px; }
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ==================== SLIPS (القصاصات المزامنة) ==================== */
+    .slips-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    body.mode-mobile .slips-grid { grid-template-columns: 1fr; }
+    @media (max-width: 760px) { body:not(.mode-desktop) .slips-grid { grid-template-columns: 1fr; } }
+
+    .slip-card {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid #0f2c4c;
+      border-radius: 11px;
+      overflow: hidden;
+      display: flex;
+      box-shadow: 0 2px 8px rgba(15, 44, 76, 0.08);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .slip-bar { width: 9px; flex-shrink: 0; }
+    .slip-body { flex: 1; display: flex; flex-direction: column; font-size: 11px; }
+    .slip-hdr { background: #0f2c4c; color: #ffffff; text-align: center; padding: 4px 8px; font-weight: 700; font-size: 10.5px; }
+    .slip-sub { background: #ebf3fa; color: #0f2c4c; text-align: center; padding: 3px 8px; font-weight: 700; font-size: 10px; border-bottom: 1px solid #cbd5e1; }
+    .slip-meta { display: flex; justify-content: space-between; padding: 4px 9px; background: #f8fafc; border-bottom: 1px solid #cbd5e1; font-weight: 700; }
+    .slip-mini-tbl { width: 100%; border-collapse: collapse; font-size: 10px; }
+    .slip-mini-tbl th { background: #e6f4f1; color: #0e6b4e; padding: 3px 4px; border: 1px solid #cbd5e1; font-size: 9.5px; }
+    .slip-mini-tbl th.navy-th { background: #ebf3fa; color: #0f2c4c; }
+    .slip-mini-tbl td { padding: 3.5px 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: 700; background: #ffffff; color: #0f172a; }
+    .slip-foot { display: flex; justify-content: space-between; align-items: center; padding: 4px 9px; background: #f8fafc; border-top: 1px solid #cbd5e1; font-size: 10px; font-weight: 700; }
+    .slip-sign { display: flex; justify-content: space-between; padding: 5px 9px; font-size: 10px; font-weight: 700; color: #334155; border-top: 1px dashed #cbd5e1; }
+
+    /* ==================== MOTIVATIONAL NOTEBOOK STICKERS (لصيقات الكراس التحفيزية) ==================== */
+    .stickers-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    body.mode-mobile .stickers-grid { grid-template-columns: 1fr; }
+    @media (max-width: 760px) { body:not(.mode-desktop) .stickers-grid { grid-template-columns: 1fr; } }
+
+    .sticker-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 14px 16px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      box-shadow: 0 4px 14px rgba(15, 44, 76, 0.08);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .sticker-ribbon {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 7px;
+    }
+    .sticker-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+    }
+    .sticker-brand { display: flex; align-items: center; gap: 8px; }
+    .sticker-logo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: #fff; }
+    .sticker-medal {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sticker-student-box {
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .sticker-student-name { font-size: 17px; font-weight: 800; line-height: 1.3; }
+    .sticker-student-note { font-size: 12px; font-weight: 700; margin-top: 3px; }
+    .sticker-quote {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.8);
+    }
+    .sticker-sign {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #334155;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(15, 44, 76, 0.2);
+    }
+
+    /* ==================== PARENT PORTAL CARD ==================== */
+    .parent-portal-wrap { max-width: 620px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .parent-hero {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, var(--emerald) 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      border: 2px solid var(--gold);
+      text-align: center;
+    }
+    .parent-grade-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .p-stat-box {
+      background: var(--card-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    /* Progress Bars */
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+    .bar-lbl { width: 115px; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 13px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-soft); }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-val { width: 64px; text-align: left; font-size: 12px; font-weight: 800; }
+
+    /* Modal & Toast */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 29, 52, 0.65);
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      backdrop-filter: blur(3px);
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .modal-hdr { padding: 13px 16px; background: var(--navy); color: #ffffff; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--gold); }
+    .modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .modal-ftr { padding: 11px 16px; border-top: 1px solid var(--border-soft); display: flex; justify-content: flex-end; gap: 8px; }
+
+    .toast-box { position: fixed; bottom: 82px; left: 16px; z-index: 250; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast-item { background: var(--navy); color: #ffffff; padding: 10px 15px; border-radius: 10px; font-size: 12.5px; font-weight: 700; border-right: 4px solid var(--gold); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .app-header, .mobile-bottom-nav, .toolbar, .no-print, .toast-box, .lock-overlay, .sync-banner, .modal-bg {
+        display: none !important;
+      }
+      .main-wrap {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      .card {
+        background: #ffffff !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 0 10px 0 !important;
+      }
+      .table-wrap {
+        overflow: visible !important;
+        border: 1px solid #94a3b8 !important;
+      }
+      table {
+        width: 100% !important;
+        font-size: 10.5pt !important;
+        page-break-inside: auto;
+      }
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      th {
+        background: #0f2c4c !important;
+        color: #ffffff !important;
+        border: 1px solid #0f2c4c !important;
+      }
+      td {
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+      }
+      .num-cell-input {
+        border: none !important;
+        background: transparent !important;
+        width: auto !important;
+        color: #0f172a !important;
+      }
+      .slips-grid, .stickers-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 6mm !important;
+        width: 100% !important;
+      }
+      .slip-card, .sticker-card {
+        box-shadow: none !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== DUAL ROLE LOGIN / LOCK SCREEN ==================== -->
+  <div class="lock-overlay" id="lock-overlay">
+    <div class="lock-box">
+      <img id="lock-logo" class="lock-logo" alt="شعار الإتقان" />
+      <div>
+        <div class="font-brand" style="font-size:32px;color:var(--navy);line-height:1.1;">الإتقان</div>
+        <div style="font-size:12px;color:var(--emerald);font-weight:800;">للخدمات الأكاديمية والبيداغوجية</div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;" id="lock-meta">
+        متوسطة دبّز محمد الشريف – العوانة<br>
+        الأستاذ: عاطف بوقروق | مادة اللغة العربية | 2026 / 2027
+      </div>
+
+      <div id="lock-profile-wrap" style="width:100%;display:flex;flex-direction:column;gap:4px;">
+        <label style="font-size:11.5px;font-weight:700;text-align:right;color:var(--navy);">👨‍🏫 اختر الأستاذ / المادة:</label>
+        <select id="lock-profile-select" class="select" style="font-size:12.5px;" onchange="switchTeacherProfile(this.value, true)"></select>
+      </div>
+
+      <div class="role-switch">
+        <button id="role-teacher-btn" class="role-btn active-teacher" onclick="setLockRole('teacher')">👨‍🏫 فضاء الأستاذ</button>
+        <button id="role-parent-btn" class="role-btn" onclick="setLockRole('parent')">👨‍👩‍👧 فضاء ولي التلميذ</button>
+      </div>
+
+      <div id="teacher-login-panel" style="width:100%;display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+        <label style="font-size:12.5px;font-weight:700;text-align:right;">🔒 كلمة مرور الأستاذ:</label>
+        <input type="password" id="lock-pass-input" class="input" style="text-align:center;font-size:16px;letter-spacing:2px;" placeholder="••••" onkeydown="if(event.key==='Enter') unlockApp()" />
+        <div id="lock-error" style="color:#dc2626;font-size:12px;font-weight:700;min-height:18px;"></div>
+        <button class="btn btn-navy" style="width:100%;padding:10px;" onclick="unlockApp()">🔓 دخول الأستاذ</button>
+        <div style="font-size:11px;color:var(--muted);">كلمة المرور الافتراضية: <strong>2026</strong></div>
+      </div>
+
+      <div id="parent-login-panel" style="width:100%;display:none;flex-direction:column;gap:8px;margin-top:4px;">
+        <label style="font-size:12.5px;font-weight:700;text-align:right;">🔑 الرمز السري الخاص بالتلميذ (PIN):</label>
+        <input type="text" id="parent-pin-input" class="input" style="text-align:center;font-size:16px;letter-spacing:1.5px;direction:ltr;text-transform:uppercase;" placeholder="مثال: 1M3-0142" onkeydown="if(event.key==='Enter') unlockParentPortal()" />
+        <div id="parent-error" style="color:#dc2626;font-size:12px;font-weight:700;min-height:18px;"></div>
+        <button class="btn btn-em" style="width:100%;padding:10px;" onclick="unlockParentPortal()">👨‍👩‍👧 عرض كشف ابني فقط</button>
+        <div style="font-size:11px;color:var(--muted);">اطلب الرمز السري الخاص بابنك من أستاذ المادة.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="app-header no-print" id="app-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <button class="logo-trigger" onclick="openLogoModal()" title="تغيير شعار الإتقان">
+          <img id="hdr-logo" class="itqan-logo" alt="شعار الإتقان" />
+        </button>
+        <div>
+          <div class="brand-text-title">
+            <span class="font-brand" style="font-size:23px;color:var(--gold-light);">الإتقان</span>
+            <span>— برنامج الحاسوب والهاتف المزامن</span>
+          </div>
+          <div class="brand-text-sub" id="hdr-subtitle">الأستاذ: عاطف بوقروق | مادة اللغة العربية | 2026 / 2027</div>
+        </div>
+      </div>
+
+      <div class="header-actions" id="teacher-header-actions">
+        <div style="display:inline-flex;align-items:center;gap:4px;">
+          <select id="hdr-profile-select" class="select" style="width:auto;max-width:195px;padding:4px 8px;font-size:11.5px;background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(201,162,75,0.5);" onchange="switchTeacherProfile(this.value)" title="التبديل بين الأساتذة والمواد"></select>
+          <button type="button" class="h-btn h-btn-gold" style="padding:4px 8px;" onclick="openAddProfileModal()" title="إضافة أستاذ ومادة جديدة">➕ أستاذ</button>
+        </div>
+        <button id="pwa-install-btn" class="h-btn h-btn-emerald" onclick="triggerPwaInstall()" title="تثبيت البرنامج على الحاسوب أو الهاتف">📲 تثبيت التطبيق</button>
+        <button class="sync-pill" onclick="openSyncModal()" title="مزامنة الحاسوب والهاتف">
+          <span id="sync-dot" class="sync-dot offline"></span>
+          <span id="sync-label">حفظ محلي</span>
+        </button>
+        <button class="h-btn" onclick="toggleViewMode()">
+          <span id="view-toggle-ico">📱</span>
+          <span id="view-toggle-txt">وضع الهاتف</span>
+        </button>
+        <button class="h-btn h-btn-emerald" onclick="openRaqmanaModal()" title="استيراد ملف الرقمنة وملؤه بالنقاط مباشرة">📥 الرقمنة</button>
+        <button class="h-btn h-btn-gold" onclick="openVoiceModal()">🎙️ صوتي</button>
+        <button class="h-btn" onclick="openExportModal()">📤 تصدير</button>
+        <button class="h-btn" onclick="printCurrentWorkspace()" title="طباعة الصفحة الحالية">🖨️ طباعة</button>
+        <button class="h-btn" onclick="toggleTheme()" id="theme-btn" title="الوضع الليلي/النهاري">🌙</button>
+        <button class="h-btn h-btn-danger" onclick="lockAppNow()" title="العودة إلى واجهة الدخول الأولى">🚪 خروج</button>
+      </div>
+    </div>
+
+    <nav class="desktop-nav" id="teacher-desktop-nav">
+      <div class="desktop-nav-inner">
+        <button class="d-tab active" data-tab="dashboard" onclick="switchTab('dashboard')">🏠 الواجهة الرئيسية</button>
+        <button class="d-tab" data-tab="eval" onclick="switchTab('eval')">📋 التقويم المستمر</button>
+        <button class="d-tab" data-tab="grades" onclick="switchTab('grades')">📝 كشف النقاط</button>
+        <button class="d-tab" data-tab="slips" onclick="switchTab('slips')">🖨️ القصاصات المزامنة</button>
+        <button class="d-tab" data-tab="stickers" onclick="switchTab('stickers')">🏅 لصيقات الكراس</button>
+        <button class="d-tab" data-tab="parents" onclick="switchTab('parents')">👨‍👩‍👧 فضاء الأولياء</button>
+        <button class="d-tab" data-tab="stats" onclick="switchTab('stats')">📊 الإحصائيات</button>
+        <button class="d-tab" data-tab="annual" onclick="switchTab('annual')">🎓 المعدلات السنوية</button>
+        <button class="d-tab" data-tab="manage" onclick="switchTab('manage')">⚙️ السنوات والأفواج</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="main-wrap" id="app-main"></main>
+
+  <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+  <nav class="mobile-bottom-nav no-print" id="teacher-mobile-nav">
+    <button class="m-tab active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="m-tab-ico">🏠</span><span>الرئيسية</span></button>
+    <button class="m-tab" data-tab="eval" onclick="switchTab('eval')"><span class="m-tab-ico">📋</span><span>التقويم</span></button>
+    <button class="m-tab" data-tab="grades" onclick="switchTab('grades')"><span class="m-tab-ico">📝</span><span>النقاط</span></button>
+    <button class="m-tab" data-tab="slips" onclick="switchTab('slips')"><span class="m-tab-ico">🖨️</span><span>القصاصات</span></button>
+    <button class="m-tab" data-tab="stickers" onclick="switchTab('stickers')"><span class="m-tab-ico">🏅</span><span>لصيقات</span></button>
+    <button class="m-tab" data-tab="parents" onclick="switchTab('parents')"><span class="m-tab-ico">👨‍👩‍👧</span><span>الأولياء</span></button>
+    <button class="m-tab" data-tab="stats" onclick="switchTab('stats')"><span class="m-tab-ico">📊</span><span>إحصاء</span></button>
+    <button class="m-tab" data-tab="annual" onclick="switchTab('annual')"><span class="m-tab-ico">🎓</span><span>السنوي</span></button>
+    <button class="m-tab" data-tab="manage" onclick="switchTab('manage')"><span class="m-tab-ico">⚙️</span><span>الأفواج</span></button>
+  </nav>
+
+  <!-- ==================== MODAL ==================== -->
+  <div class="modal-bg" id="modal-bg" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card">
+      <div class="modal-hdr">
+        <strong id="modal-title">نافذة</strong>
+        <button class="h-btn" style="padding:3px 9px;" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-ftr" id="modal-ftr"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOASTS ==================== -->
+  <div class="toast-box" id="toast-box"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const STORAGE_KEY = 'itqan_sync_store_v6';
+    const PROFILES_KEY = 'itqan_profiles_v1';
+    const ACTIVE_PROFILE_KEY = 'itqan_active_profile_v1';
+    const LOGO_KEY = 'itqan_logo_v6';
+    const ROOM_KEY = 'itqan_room_v6';
+    const THEME_KEY = 'itqan_theme_v6';
+    const PASS_KEY = 'itqan_pass_v6';
+    const SESSION_UNLOCK_KEY = 'itqan_unlocked_session_v6';
+    const DEFAULT_ROOM_ID = 'itqan-atef-2026-2027';
+
+    const TERMS = [
+      { id: 't1', name: 'الفصل الأول' },
+      { id: 't2', name: 'الفصل الثاني' },
+      { id: 't3', name: 'الفصل الثالث' }
+    ];
+
+    const DEFAULT_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+      <circle cx="120" cy="120" r="116" fill="#c9a24b"/>
+      <circle cx="120" cy="120" r="108" fill="#0f2c4c"/>
+      <circle cx="120" cy="120" r="97" fill="#0e6b4e"/>
+      <circle cx="120" cy="120" r="89" fill="#ffffff" stroke="#c9a24b" stroke-width="2.5"/>
+      <polygon points="120,54 156,68 120,82 84,68" fill="#0f2c4c" stroke="#c9a24b" stroke-width="1.5"/>
+      <path d="M 100,74 L 100,86 Q 120,94 140,86 L 140,74" fill="#0e6b4e"/>
+      <path d="M 120,128 Q 96,120 72,124 L 80,94 Q 102,92 120,103 Z" fill="#0e6b4e" stroke="#0f2c4c" stroke-width="2"/>
+      <path d="M 120,128 Q 144,120 168,124 L 160,94 Q 138,92 120,103 Z" fill="#0e6b4e" stroke="#0f2c4c" stroke-width="2"/>
+      <text x="120" y="170" text-anchor="middle" font-family="Amiri, Cairo, serif" font-size="42" font-weight="700" fill="#0f2c4c">الإتقان</text>
+      <text x="120" y="191" text-anchor="middle" font-family="Cairo, sans-serif" font-size="9.5" font-weight="800" fill="#0e6b4e">للخدمات الأكاديمية والبيداغوجية</text>
+    </svg>`;
+    const DEFAULT_LOGO_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEFAULT_LOGO_SVG);
+
+    const MOTIVATIONAL_PHRASES = {
+      gold: [
+        '«لكلّ مجتهدٍ نصيب، وأنت عنوانُ التفوّق والتميّز»',
+        '«همّةٌ تعانقُ السّحاب وإرادةٌ تصنعُ المستحيل»',
+        '«بارك الله في جدّك واجتهادك، دمتَ قدوةً لزملائك»',
+        '«إتقانك سرّ نجاحك، فواصل التألّق والإبداع»',
+        '«نجمٌ ساطعٌ في سماء العلم والأدب والاجتهاد»'
+      ],
+      emerald: [
+        '«خطواتٌ واثقة نحو القمّة، واصل هذا العطاء الجميل»',
+        '«اجتهادك اليوم هو مفتاح تفوّقك غداً بإذن الله»',
+        '«أحسنتَ وأبدعتَ، وبمزيدٍ من المثابرة تبلغ أعلى المراتب»',
+        '«روحٌ طموحةٌ وعملٌ دؤوب يستحقّ كلّ التقدير»',
+        '«تقدّمٌ رائعٌ يبشّر بمستقبلٍ مشرقٍ ومليءٍ بالإنجازات»'
+      ],
+      blue: [
+        '«بدايةٌ موفّقة وإصرارٌ جميل على التقدّم والنجاح»',
+        '«فيك طاقةٌ رائعة، استمرّ في الجدّ وستحصد الأفضل»',
+        '«كلّ خطوةٍ نحو العلم تقرّبك من التميّز والتألّق»',
+        '«ثابر واجتهد، فالمستقبل يبتسم للمجتهدين»',
+        '«عزيمةٌ طيّبةٌ وحضورٌ متميّز يستحقّ التشجيع»'
+      ]
+    };
+
+    const URGENT_TEMPLATES = [
+      '🚨 استدعاء مستعجل: يُرجى من ولي التلميذ الحضور إلى المتوسطة لمقابلة أستاذ المادة في أقرب وقت.',
+      '⚠️ تنبيه هام: لوحظ تراجع ملحوظ في نتائج التلميذ وواجباته، نرجو المتابعة الفورية في المنزل.',
+      '📌 تنبيه سلوكي: نرجو التواصل مع أستاذ المادة بخصوص انضباط التلميذ داخل القسم.',
+      '📚 تنبيه بيداغوجي: عدم إحضار الكراس والأدوات المدرسية بصفة متكررة، يُرجى التدارك.'
+    ];
+
+    const MOTIVATIONAL_PARENT_TEMPLATES = [
+      '🌟 رسالة تهنئة وتقدير: نهنّئكم على تفوّق ابنكم/ابنتكم وتميّزه المستمر في مادة اللغة العربية، بارك الله فيكم.',
+      '🏆 إشادة بالاجتهاد: نشكر لكم حسن متابعتكم؛ فالتلميذ(ة) يُظهر انضباطاً رائعاً ومشاركة فعّالة داخل القسم.',
+      '👏 تحسن ملحوظ: نُسجّل بكل فخر التقدّم الإيجابي في نتائج ابنكم/ابنتكم، ونشجّعه على مواصلة هذا التألّق.',
+      '🌱 رسالة تشجيع: ابنكم/ابنتكم يملك قدرات طيبة، وبقليل من المراجعة المنتظمة سيحقق نتائج ممتازة بإذن الله.'
+    ];
+
+    function generatePinForStudent(clsCode, id) {
+      const clean = String(clsCode || 'CLS').replace(/[^a-zA-Z0-9]/g, '').toUpperCase() || 'CLS';
+      const num = ((id * 73 + clean.charCodeAt(0) * 19) % 8999) + 1000;
+      return `${clean}-${num}`;
+    }
+
+    function mkStudent(id, name, ev, test, exam, selected = false, pin = '') {
+      return {
+        id,
+        name,
+        selected,
+        pin,
+        terms: {
+          t1: { c1: ev[0], c2: ev[1], c3: ev[2], c4: ev[3], c5: ev[4], test, exam, parentNote: '', isUrgent: false },
+          t2: { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, test: null, exam: null, parentNote: '', isUrgent: false },
+          t3: { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, test: null, exam: null, parentNote: '', isUrgent: false }
+        }
+      };
+    }
+
+    function createDefaultStore() {
+      const c1m3 = [
+        mkStudent(1, 'بن بريكة خليل', [4,3,4,5,0], 14, 15, false, generatePinForStudent('1M3', 1)),
+        mkStudent(2, 'بوبكري أسيل', [5,3,4,5,1], 15, 16.5, false, generatePinForStudent('1M3', 2)),
+        mkStudent(3, 'بوحام معتز بالله', [4,2,3,4,0], 4, 7, false, generatePinForStudent('1M3', 3)),
+        mkStudent(4, 'بودهان العربي', [3,2,0,0,0], 6.5, 4.5, false, generatePinForStudent('1M3', 4)),
+        mkStudent(5, 'بوراوي وليد', [2,2,1,0,0], 9, 4.5, false, generatePinForStudent('1M3', 5)),
+        mkStudent(6, 'بوشيشة سيرين', [4,3,4,3,0], 11, 13, false, generatePinForStudent('1M3', 6)),
+        mkStudent(7, 'بوطاوي لؤي', [3,2,0,0,0], 10, 10, false, generatePinForStudent('1M3', 7)),
+        mkStudent(8, 'بوطاوي لقمان', [4,3,5,5,1], 15.5, 18, false, generatePinForStudent('1M3', 8)),
+        mkStudent(9, 'بوغلاف سيف الدين', [3,3,2,1,0], 8, 6, false, generatePinForStudent('1M3', 9)),
+        mkStudent(10, 'بويط إسلام', [5,2,4,5,0], 14.5, 6.5, false, generatePinForStudent('1M3', 10)),
+        mkStudent(11, 'جخنون ميس ريهام', [5,3,5,5,1], 17, 16, false, generatePinForStudent('1M3', 11)),
+        mkStudent(12, 'حباش ايناس', [4,3,5,3,0], 11, 14, false, generatePinForStudent('1M3', 12)),
+        mkStudent(13, 'حباش شيماء', [4,3,5,5,1], 16, 16, false, generatePinForStudent('1M3', 13)),
+        mkStudent(14, 'رواينية أيوب', [3,3,2,2,0], 8, 10, false, generatePinForStudent('1M3', 14)),
+        mkStudent(15, 'زاغ عبد الرؤوف', [4,3,4,5,1], 16, 10, false, generatePinForStudent('1M3', 15)),
+        mkStudent(16, 'سعدي أسيل', [5,3,5,5,1], 18, 19.5, false, generatePinForStudent('1M3', 16)),
+        mkStudent(17, 'سعدي العربي', [5,3,3,4,0], 12, 14, false, generatePinForStudent('1M3', 17)),
+        mkStudent(18, 'شرايطية زياد', [4,3,3,4,1], 13, 14, false, generatePinForStudent('1M3', 18)),
+        mkStudent(19, 'شرايطية عماد', [2,2,0,1,0], 11.5, 13, false, generatePinForStudent('1M3', 19)),
+        mkStudent(20, 'شكيرو لقمان', [4,3,5,5,1], 14, 14, false, generatePinForStudent('1M3', 20)),
+        mkStudent(21, 'قيراط لؤي', [4,3,5,5,1], 16, 16, false, generatePinForStudent('1M3', 21)),
+        mkStudent(22, 'مرابط معتز بالله', [4,3,5,5,0], 16.5, 13, false, generatePinForStudent('1M3', 22)),
+        mkStudent(23, 'مزنر آية', [4,3,5,4,0], 15.4, 18.5, false, generatePinForStudent('1M3', 23)),
+        mkStudent(24, 'مشيدي إيمان', [3,2,4,5,1], 13, 12.5, false, generatePinForStudent('1M3', 24)),
+        mkStudent(25, 'مشيدي ميار', [4,3,5,5,1], 13, 17.5, false, generatePinForStudent('1M3', 25)),
+        mkStudent(26, 'مندري سيليا', [5,3,5,5,1], 15.5, 18, false, generatePinForStudent('1M3', 26))
+      ];
+      const c3m1 = [
+        mkStudent(1, 'أولمان صفية', [5,3,5,5,1], 18, 18, false, generatePinForStudent('3M1', 1)),
+        mkStudent(2, 'إيزة إيناس', [3,2,3,3,0], 7, 11, true, generatePinForStudent('3M1', 2)),
+        mkStudent(3, 'برينط زكرياء', [4,3,5,5,1], 15, null, false, generatePinForStudent('3M1', 3)),
+        mkStudent(4, 'بلمان آلاء', [3,2,3,4,0], 12, 11.5, true, generatePinForStudent('3M1', 4)),
+        mkStudent(5, 'بن بريكة إيلاف', [4,2,3,2,0], 5, 7, true, generatePinForStudent('3M1', 5)),
+        mkStudent(6, 'بن راشح يونس عبد الجليل', [3,2,3,2,0], 12.5, 8, false, generatePinForStudent('3M1', 6)),
+        mkStudent(7, 'بوحال مهدي', [4,3,4,3,0], 9, 6.5, true, generatePinForStudent('3M1', 7)),
+        mkStudent(8, 'بوداموس عمر', [4,3,3,1,0], 12, 13.5, false, generatePinForStudent('3M1', 8)),
+        mkStudent(9, 'بوطاوي ليليا', [5,3,3,1,0], 11, 7.5, false, generatePinForStudent('3M1', 9)),
+        mkStudent(10, 'بوعباش بشرى', [5,3,5,5,1], 15, 15, true, generatePinForStudent('3M1', 10)),
+        mkStudent(11, 'جرو لقمان', [4,3,4,4,0], 12, 9, false, generatePinForStudent('3M1', 11)),
+        mkStudent(12, 'جلاط عبد الرحيم', [3,3,4,1,0], 10, 10, false, generatePinForStudent('3M1', 12)),
+        mkStudent(13, 'حريتي لينا', [4,2,3,4,0], 10.5, 12, false, generatePinForStudent('3M1', 13)),
+        mkStudent(14, 'حريتي هاجر', [5,3,5,3,0], 14, 15, false, generatePinForStudent('3M1', 14)),
+        mkStudent(15, 'خشمار أريج', [3,2,1,0,0], 9, 7.5, false, generatePinForStudent('3M1', 15)),
+        mkStudent(16, 'زاغ خولة', [5,3,5,4,0], 12, 11, false, generatePinForStudent('3M1', 16)),
+        mkStudent(17, 'زاغ منذر عبد الودود', [4,3,4,4,0], 12, 16, false, generatePinForStudent('3M1', 17)),
+        mkStudent(18, 'زايدي ماهر', [4,2,4,1,0], 11, 11, false, generatePinForStudent('3M1', 18)),
+        mkStudent(19, 'سومار عمار', [4,3,4,3,0], 10, 9, false, generatePinForStudent('3M1', 19)),
+        mkStudent(20, 'شرايطية أميمة', [4,3,3,3,0], 12, 10, true, generatePinForStudent('3M1', 20)),
+        mkStudent(21, 'شرايطية بسمة', [4,2,3,4,0], 14, 10, true, generatePinForStudent('3M1', 21)),
+        mkStudent(22, 'شرايطية بسمة', [3,2,3,3,0], 9.5, 10.5, false, generatePinForStudent('3M1', 22)),
+        mkStudent(23, 'عبعوب لينة', [5,3,5,5,1], 15, 16, false, generatePinForStudent('3M1', 23)),
+        mkStudent(24, 'عبنون ماريا آية', [4,2,3,3,0], 13.5, 10.5, false, generatePinForStudent('3M1', 24)),
+        mkStudent(25, 'عجرود رائد', [3,2,3,4,0], 11, 8, false, generatePinForStudent('3M1', 25)),
+        mkStudent(26, 'قيبوعة هبة', [3,2,3,1,0], 13.5, 10.5, false, generatePinForStudent('3M1', 26)),
+        mkStudent(27, 'قيبوعة وليد', [3,2,3,2,0], 11, 13.5, false, generatePinForStudent('3M1', 27)),
+        mkStudent(28, 'كحال مهدي', [3,2,2,1,0], 8, 7, false, generatePinForStudent('3M1', 28)),
+        mkStudent(29, 'كويان أمينة', [5,2,3,1,0], 12.5, 13, false, generatePinForStudent('3M1', 29)),
+        mkStudent(30, 'مزنر سيرين', [5,3,4,3,0], 11.5, 14, false, generatePinForStudent('3M1', 30))
+      ];
+      const c3m2 = [
+        mkStudent(1, 'أونار شعيب', [3,3,5,4,1], 9.5, 11, false, generatePinForStudent('3M2', 1)),
+        mkStudent(2, 'برينط شيماء', [5,3,5,5,1], 11.5, 12, false, generatePinForStudent('3M2', 2)),
+        mkStudent(3, 'بن بعلية محمد أنيس', [3,3,3,3,0], 10.5, 15, false, generatePinForStudent('3M2', 3)),
+        mkStudent(4, 'بن راشح زينب', [5,3,4,4,1], 8.5, 13, false, generatePinForStudent('3M2', 4)),
+        mkStudent(5, 'بوبروش شيماء', [5,3,5,5,0], 8.5, 10, false, generatePinForStudent('3M2', 5)),
+        mkStudent(6, 'بوحال آية', [4,3,4,4,0], 10, 13, false, generatePinForStudent('3M2', 6)),
+        mkStudent(7, 'بوحصان عبد الجليل', [3,3,3,3,0], 5, 7, false, generatePinForStudent('3M2', 7)),
+        mkStudent(8, 'بوخنوس هود', [3,3,4,4,1], 11, 9, false, generatePinForStudent('3M2', 8)),
+        mkStudent(9, 'بوراوي ابتسام', [5,3,2,2,0], 9.5, 14, false, generatePinForStudent('3M2', 9)),
+        mkStudent(10, 'بوراوي آدم', [2,3,3,1,0], 11, 7, false, generatePinForStudent('3M2', 10)),
+        mkStudent(11, 'بوراوي أنفال', [5,3,4,4,0], 8.5, 10, false, generatePinForStudent('3M2', 11)),
+        mkStudent(12, 'بوزيد ليان', [5,3,3,4,0], 14, 12, false, generatePinForStudent('3M2', 12)),
+        mkStudent(13, 'بوطاوي جومانا', [5,3,5,5,1], 16.5, 18.5, true, generatePinForStudent('3M2', 13)),
+        mkStudent(14, 'بوطاوي حسام الدين', [5,3,5,5,1], 13.5, 16.5, true, generatePinForStudent('3M2', 14)),
+        mkStudent(15, 'بوطاوي مرام', [5,3,5,5,1], 16.5, 16, true, generatePinForStudent('3M2', 15)),
+        mkStudent(16, 'بوفنارة عبد الحق', [3,3,3,5,0], 6.5, 9, false, generatePinForStudent('3M2', 16)),
+        mkStudent(17, 'بولحية أمين', [5,3,5,3,0], 8, 10, false, generatePinForStudent('3M2', 17)),
+        mkStudent(18, 'بولحية ماريا', [5,3,4,5,0], 10, 12, false, generatePinForStudent('3M2', 18)),
+        mkStudent(19, 'بولخيوط آية الرحمن', [3,3,4,3,1], 9.5, 8, false, generatePinForStudent('3M2', 19)),
+        mkStudent(20, 'بولخيوط أيوب', [3,3,4,3,0], 12, 10, false, generatePinForStudent('3M2', 20)),
+        mkStudent(21, 'بومعيزة سلسبيل', [5,3,5,4,0], 9, 12.5, false, generatePinForStudent('3M2', 21)),
+        mkStudent(22, 'حداد ف الزهراء', [5,3,5,5,0], 12.5, 9, false, generatePinForStudent('3M2', 22)),
+        mkStudent(23, 'حفصة آية حنان', [5,3,5,5,1], 15, 17, false, generatePinForStudent('3M2', 23)),
+        mkStudent(24, 'دربوز نور اليقين', [5,2,4,4,1], 12, 14, false, generatePinForStudent('3M2', 24)),
+        mkStudent(25, 'سويسي محمد', [4,3,3,1,0], 8, 8, false, generatePinForStudent('3M2', 25)),
+        mkStudent(26, 'شرايطية محمد أمين', [3,3,5,0,0], 5, 12, false, generatePinForStudent('3M2', 26)),
+        mkStudent(27, 'شرايطية ميساء', [5,3,4,0,0], 7.5, 11, false, generatePinForStudent('3M2', 27)),
+        mkStudent(28, 'شعابنة محمد طه', [2,3,3,0,0], 7.5, 7.5, false, generatePinForStudent('3M2', 28)),
+        mkStudent(29, 'شكيرد وائل', [3,2,2,2,0], 11, 10, false, generatePinForStudent('3M2', 29)),
+        mkStudent(30, 'عميور ياسين', [3,3,3,4,0], 9.5, 11, false, generatePinForStudent('3M2', 30)),
+        mkStudent(31, 'فاسي لين آية', [4,3,5,2,0], 10.5, 10, true, generatePinForStudent('3M2', 31)),
+        mkStudent(32, 'مشيدي يونس', [2,2,0,0,0], 5, 8, false, generatePinForStudent('3M2', 32)),
+        mkStudent(33, 'معيفي شهد', [2,2,0,0,0], 9, 7.5, false, generatePinForStudent('3M2', 33))
+      ];
+
+      return {
+        activeYearId: 'y2026_2027',
+        parentAccessMode: 'full',
+        years: {
+          y2026_2027: {
+            id: 'y2026_2027',
+            name: '2026 / 2027',
+            teacher: 'عاطف بوقروق',
+            subject: 'اللغة العربية',
+            school: 'متوسطة دبّز محمد الشريف – العوانة',
+            classes: [
+              { id: 'c1m3', name: '1م3', code: '1M3', students: c1m3 },
+              { id: 'c3m1', name: '3م1', code: '3M1', students: c3m1 },
+              { id: 'c3m2', name: '3م2', code: '3M2', students: c3m2 }
+            ]
+          }
+        }
+      };
+    }
+
+    // ==================== MULTI-TEACHER & SUBJECT PROFILES ====================
+    function loadProfilesRegistry() {
+      try {
+        const raw = localStorage.getItem(PROFILES_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return [{
+        id: 'prof_default',
+        teacher: 'عاطف بوقروق',
+        subject: 'اللغة العربية',
+        school: 'متوسطة دبّز محمد الشريف – العوانة',
+        roomId: DEFAULT_ROOM_ID,
+        password: localStorage.getItem(PASS_KEY) || '2026',
+        storageKey: STORAGE_KEY
+      }];
+    }
+
+    let profiles = loadProfilesRegistry();
+    let activeProfileId = localStorage.getItem(ACTIVE_PROFILE_KEY) || profiles[0].id;
+    if (!profiles.find(p => p.id === activeProfileId)) activeProfileId = profiles[0].id;
+
+    function saveProfilesRegistry() {
+      try {
+        localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+        localStorage.setItem(ACTIVE_PROFILE_KEY, activeProfileId);
+      } catch (e) {}
+    }
+
+    function getActiveProfile() {
+      return profiles.find(p => p.id === activeProfileId) || profiles[0];
+    }
+
+    function createBlankProfileStore(prof) {
+      return {
+        activeYearId: 'y2026_2027',
+        parentAccessMode: 'full',
+        years: {
+          y2026_2027: {
+            id: 'y2026_2027',
+            name: '2026 / 2027',
+            teacher: prof.teacher,
+            subject: prof.subject,
+            school: prof.school || 'متوسطة دبّز محمد الشريف – العوانة',
+            classes: []
+          }
+        }
+      };
+    }
+
+    function loadLocalStore() {
+      const prof = getActiveProfile();
+      const key = prof.storageKey || STORAGE_KEY;
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.years && parsed.activeYearId && parsed.years[parsed.activeYearId]) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return prof.id === 'prof_default' ? createDefaultStore() : createBlankProfileStore(prof);
+    }
+
+    let store = loadLocalStore();
+
+    function ensureAllStudentPins() {
+      if (!store || !store.years) return;
+      Object.values(store.years).forEach(yr => {
+        (yr.classes || []).forEach((cls, cIdx) => {
+          if (!cls.code) cls.code = cls.name.replace(/م/g, 'M').toUpperCase() || `C${cIdx + 1}`;
+          (cls.students || []).forEach(st => {
+            if (!st.pin) st.pin = generatePinForStudent(cls.code, st.id);
+          });
+        });
+      });
+    }
+
+    ensureAllStudentPins();
+
+    let currentTab = 'dashboard';
+    let currentTerm = 't1';
+    let currentClassId = '';
+    let searchQuery = '';
+    let viewMode = 'auto';
+    let slipsMode = 'class';
+    let parentsSubView = 'list';
+    let statsClassFilter = 'all';
+    let customPortalUrl = '';
+    let welcomeBannerText = 'يسرّ أستاذ المادة دعوتكم لمتابعة نتائج ومواظبة ابنكم/ابنتكم وملاحظات التقويم المستمر عبر فضاء «الإتقان» الرقمي باستعمال الرابط وكلمة المرور أسفله:';
+    let stickerThreshold = 14;
+    let stickerCriterion = 'cc';
+    let stickerClassFilter = 'all';
+    let lastSyncText = 'محلياً على الجهاز';
+    let syncErrorDetail = '';
+    let activeParentStudentRef = null;
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeRoom = null;
+    let saveTimer = null;
+    let isRemoteApplying = false;
+
+    const USER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyC0gXcZ-h1F2uP6bqupGc8jtUB3oSF3KsI",
+      authDomain: "itqan-3ca65.firebaseapp.com",
+      projectId: "itqan-3ca65",
+      storageBucket: "itqan-3ca65.firebasestorage.app",
+      messagingSenderId: "850349285443",
+      appId: "1:850349285443:web:4530554cb435d692b934f6"
+    };
+    const appId = typeof __app_id !== 'undefined' ? __app_id : USER_FIREBASE_CONFIG.projectId;
+    const urlParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    let roomId = urlParams.get('room') || hashParams.get('room') || getActiveProfile().roomId || localStorage.getItem(ROOM_KEY) || DEFAULT_ROOM_ID;
+    const initialParentPin = urlParams.get('p') || urlParams.get('parent') || hashParams.get('p') || hashParams.get('parent') || '';
+    const isParentEntry = Boolean(initialParentPin || urlParams.get('role') === 'parent' || hashParams.get('role') === 'parent');
+
+    function persistStore(immediateCloud = false) {
+      ensureAllStudentPins();
+      const prof = getActiveProfile();
+      try { localStorage.setItem(prof.storageKey || STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+      const nowStr = new Date().toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' });
+      lastSyncText = `محفوظ (${nowStr})`;
+      if (!db || !currentUser || isRemoteApplying) return;
+      clearTimeout(saveTimer);
+      const pushAction = async () => {
+        try {
+          const allProfileStores = {};
+          profiles.forEach(p => {
+            try {
+              const rawP = localStorage.getItem(p.storageKey || STORAGE_KEY);
+              if (rawP) allProfileStores[p.id] = JSON.parse(rawP);
+            } catch (e) {}
+          });
+          allProfileStores[prof.id] = store;
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'itqan_rooms', roomId);
+          await setDoc(ref, {
+            payload: JSON.stringify(store),
+            profilesRegistry: JSON.stringify(profiles),
+            allStores: JSON.stringify(allProfileStores),
+            updatedAt: Date.now()
+          });
+          syncErrorDetail = '';
+          lastSyncText = `متزامن سحابياً (${nowStr})`;
+          setSyncUI(true, `متزامن (${roomId})`);
+        } catch (err) {
+          syncErrorDetail = err?.message || 'فشل الكتابة في Firestore';
+          setSyncUI(false, 'حفظ محلي');
+        }
+      };
+      if (immediateCloud) pushAction();
+      else saveTimer = setTimeout(pushAction, 350);
+    }
+
+    function applyCloudSnapshotData(data) {
+      if (!data) return false;
+      let applied = false;
+      isRemoteApplying = true;
+      try {
+        if (data.profilesRegistry) {
+          const remoteProfiles = JSON.parse(data.profilesRegistry);
+          if (Array.isArray(remoteProfiles) && remoteProfiles.length > 0) {
+            profiles = remoteProfiles;
+            if (!profiles.find(p => p.id === activeProfileId)) activeProfileId = profiles[0].id;
+            saveProfilesRegistry();
+          }
+        }
+        if (data.allStores) {
+          const remoteAllStores = JSON.parse(data.allStores);
+          if (remoteAllStores && typeof remoteAllStores === 'object') {
+            Object.entries(remoteAllStores).forEach(([pid, stObj]) => {
+              const targetProf = profiles.find(p => p.id === pid);
+              if (targetProf && stObj && stObj.years) {
+                try { localStorage.setItem(targetProf.storageKey || STORAGE_KEY, JSON.stringify(stObj)); } catch (e) {}
+              }
+            });
+            if (remoteAllStores[activeProfileId] && remoteAllStores[activeProfileId].years) {
+              store = remoteAllStores[activeProfileId];
+              ensureAllStudentPins();
+              applied = true;
+            }
+          }
+        }
+        if (!applied && data.payload) {
+          const incoming = JSON.parse(data.payload);
+          if (incoming && incoming.years && incoming.activeYearId) {
+            store = incoming;
+            ensureAllStudentPins();
+            localStorage.setItem(getActiveProfile().storageKey || STORAGE_KEY, JSON.stringify(store));
+            applied = true;
+          }
+        }
+      } catch (e) {}
+      isRemoteApplying = false;
+      return applied;
+    }
+
+    function setSyncUI(online, label) {
+      const dot = document.getElementById('sync-dot');
+      const lbl = document.getElementById('sync-label');
+      if (dot) dot.classList.toggle('offline', !online);
+      if (lbl) lbl.textContent = label;
+    }
+
+    async function initCloudSync() {
+      try {
+        const cfg = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : USER_FIREBASE_CONFIG;
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        syncErrorDetail = '';
+        await subscribeToRoom(roomId);
+      } catch (e) {
+        syncErrorDetail = e?.message || 'تعذر الاتصال بالسحابة (تأكد من تفعيل Anonymous في Firebase)';
+        setSyncUI(false, 'حفظ محلي');
+      }
+    }
+
+    window.subscribeToRoom = async function(targetRoom) {
+      if (!db || !currentUser) return;
+      if (unsubscribeRoom) unsubscribeRoom();
+      roomId = String(targetRoom || '').trim() || DEFAULT_ROOM_ID;
+      localStorage.setItem(ROOM_KEY, roomId);
+      const prof = getActiveProfile();
+      prof.roomId = roomId;
+      saveProfilesRegistry();
+
+      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'itqan_rooms', roomId);
+      try {
+        const initialSnap = await getDoc(ref);
+        if (initialSnap.exists() && applyCloudSnapshotData(initialSnap.data())) {
+          renderAll();
+        }
+      } catch (e) {
+        isRemoteApplying = false;
+      }
+
+      unsubscribeRoom = onSnapshot(ref, (snap) => {
+        const nowStr = new Date().toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' });
+        syncErrorDetail = '';
+        lastSyncText = `مزامنة فورية (${nowStr})`;
+        setSyncUI(true, `متزامن (${roomId})`);
+        if (snap.exists() && applyCloudSnapshotData(snap.data())) {
+          renderAll();
+        }
+      }, (err) => {
+        syncErrorDetail = err?.message || 'تعذرت المزامنة مع Firestore';
+        setSyncUI(false, 'حفظ محلي');
+      });
+    };
+
+    window.forceSyncNow = async function(mode = 'pull') {
+      if (!db || !currentUser) {
+        await initCloudSync();
+        if (!db || !currentUser) {
+          showToast('⚠️ تعذر الاتصال بالسحابة، راجع حالة الربط');
+          return;
+        }
+      }
+      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'itqan_rooms', roomId);
+      if (mode === 'push') {
+        persistStore(true);
+        showToast('⬆️ تم رفع جميع بيانات الأساتذة والأفواج إلى السحابة');
+      } else {
+        try {
+          const snap = await getDoc(ref);
+          if (snap.exists() && applyCloudSnapshotData(snap.data())) {
+            renderAll();
+            showToast('🔄 تم جلب أحدث البيانات من السحابة ومزامنتها');
+            return;
+          }
+          showToast('لا توجد بيانات أحدث في السحابة');
+        } catch (e) {
+          showToast('⚠️ تعذر الجلب من السحابة');
+        }
+      }
+    };
+
+    function getAppPassword() {
+      const prof = getActiveProfile();
+      return prof.password || localStorage.getItem(PASS_KEY) || '2026';
+    }
+
+    window.setLockRole = function(role) {
+      const tBtn = document.getElementById('role-teacher-btn');
+      const pBtn = document.getElementById('role-parent-btn');
+      const tPanel = document.getElementById('teacher-login-panel');
+      const pPanel = document.getElementById('parent-login-panel');
+      if (!tBtn || !pBtn || !tPanel || !pPanel) return;
+      if (role === 'parent') {
+        tBtn.className = 'role-btn';
+        pBtn.className = 'role-btn active-parent';
+        tPanel.style.display = 'none';
+        pPanel.style.display = 'flex';
+      } else {
+        tBtn.className = 'role-btn active-teacher';
+        pBtn.className = 'role-btn';
+        tPanel.style.display = 'flex';
+        pPanel.style.display = 'none';
+      }
+    };
+
+    window.unlockApp = function() {
+      const entered = document.getElementById('lock-pass-input').value;
+      if (entered === getAppPassword()) {
+        sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
+        activeParentStudentRef = null;
+        document.getElementById('lock-overlay').classList.remove('open');
+        currentTab = 'dashboard';
+        renderAll();
+        showToast('مرحباً بك في برنامج الإتقان');
+      } else {
+        document.getElementById('lock-error').textContent = '❌ كلمة المرور غير صحيحة';
+      }
+    };
+
+    function populateProfileSelectors() {
+      const opts = profiles.map(p => `<option value="${esc(p.id)}" ${p.id === activeProfileId ? 'selected' : ''}>${esc(p.teacher)} — ${esc(p.subject)}</option>`).join('');
+      const hdrSel = document.getElementById('hdr-profile-select');
+      const lockSel = document.getElementById('lock-profile-select');
+      if (hdrSel) hdrSel.innerHTML = opts;
+      if (lockSel) lockSel.innerHTML = opts;
+    }
+
+    window.switchTeacherProfile = async function(profId, fromLockScreen = false) {
+      if (!profiles.find(p => p.id === profId)) return;
+      activeProfileId = profId;
+      saveProfilesRegistry();
+      const prof = getActiveProfile();
+      store = loadLocalStore();
+      ensureAllStudentPins();
+      currentClassId = '';
+      roomId = prof.roomId || DEFAULT_ROOM_ID;
+      populateProfileSelectors();
+      if (fromLockScreen) {
+        const yr = getActiveYear();
+        document.getElementById('lock-meta').innerHTML = `${esc(yr.school)}<br>الأستاذ: ${esc(prof.teacher)} | مادة ${esc(prof.subject)} | ${esc(yr.name)}`;
+        document.getElementById('lock-pass-input').value = '';
+        document.getElementById('lock-error').textContent = '';
+      } else {
+        renderAll();
+        showToast(`تم التبديل إلى: ${prof.teacher} (${prof.subject})`);
+      }
+      if (db && currentUser) {
+        subscribeToRoom(roomId).catch(() => {});
+      }
+    };
+
+    window.lockAppNow = function() {
+      sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+      activeParentStudentRef = null;
+      populateProfileSelectors();
+      const yr = getActiveYear();
+      const prof = getActiveProfile();
+      document.getElementById('lock-logo').src = getLogoSrc();
+      document.getElementById('lock-meta').innerHTML = `${esc(yr.school)}<br>الأستاذ: ${esc(prof.teacher)} | مادة ${esc(prof.subject)} | ${esc(yr.name)}`;
+      document.getElementById('lock-pass-input').value = '';
+      document.getElementById('lock-error').textContent = '';
+      document.getElementById('parent-error').textContent = '';
+      setLockRole('teacher');
+      document.getElementById('lock-overlay').classList.add('open');
+    };
+
+    window.unlockParentPortal = function(pinOverride = null) {
+      if ((store.parentAccessMode || 'full') === 'disabled') {
+        document.getElementById('parent-error').textContent = '🔒 فضاء أولياء التلاميذ مغلق مؤقتاً من طرف الأستاذ';
+        return;
+      }
+      const pin = pinOverride || document.getElementById('parent-pin-input').value;
+      const found = findStudentByPin(pin);
+      if (found) {
+        activeParentStudentRef = { classId: found.cls.id, studentId: found.student.id, pin: found.student.pin };
+        document.getElementById('lock-overlay').classList.remove('open');
+        renderAll();
+      } else {
+        document.getElementById('parent-error').textContent = '❌ الرمز السري غير صحيح، تأكد من الرمز الممنوح من الأستاذ';
+      }
+    };
+
+    window.returnFromParentToLogin = function() {
+      if (activeParentStudentRef?.teacherPreview) {
+        activeParentStudentRef = null;
+        currentTab = 'parents';
+        renderAll();
+        return;
+      }
+      lockAppNow();
+    };
+
+    function findStudentByPin(pinInput) {
+      const target = String(pinInput || '').trim().toUpperCase();
+      if (!target) return null;
+      ensureAllStudentPins();
+      const yr = getActiveYear();
+      for (const cls of (yr.classes || [])) {
+        const st = (cls.students || []).find(s => String(s.pin || '').toUpperCase() === target);
+        if (st) return { year: yr, cls, student: st };
+      }
+      return null;
+    }
+
+    function getActiveYear() {
+      if (!store.years[store.activeYearId]) store.activeYearId = Object.keys(store.years)[0];
+      return store.years[store.activeYearId];
+    }
+
+    function getClasses() {
+      return getActiveYear().classes || [];
+    }
+
+    function getSelectedClass() {
+      const classes = getClasses();
+      if (!classes.length) { currentClassId = ''; return null; }
+      if (!classes.find(c => c.id === currentClassId)) currentClassId = classes[0].id;
+      return classes.find(c => c.id === currentClassId);
+    }
+
+    function isMobileView() {
+      if (viewMode === 'mobile') return true;
+      if (viewMode === 'desktop') return false;
+      return window.innerWidth <= 900;
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function copyTextFallback(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => legacyCopy(text, successMsg));
+      } else {
+        legacyCopy(text, successMsg);
+      }
+    }
+
+    function legacyCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg); } catch (e) {}
+      ta.remove();
+    }
+
+    function calcTerm(t) {
+      if (!t) return { evalSum: 0, cc: null, avg: null, remark: '—', fullRemark: '—', tierColor: '#cbd5e1', badge: 'b-gray' };
+      const evalSum = +((Number(t.c1)||0) + (Number(t.c2)||0) + (Number(t.c3)||0) + (Number(t.c4)||0) + (Number(t.c5)||0)).toFixed(2);
+      const hasTest = t.test !== null && t.test !== '' && !isNaN(Number(t.test));
+      const hasExam = t.exam !== null && t.exam !== '' && !isNaN(Number(t.exam));
+
+      let cc = null;
+      if (hasTest) cc = +((evalSum + Number(t.test)) / 2).toFixed(2);
+      else if (evalSum > 0) cc = evalSum;
+
+      let avg = null;
+      if (cc !== null && hasExam) avg = +((cc + Number(t.exam) * 2) / 3).toFixed(2);
+      else if (cc !== null) avg = cc;
+      else if (hasExam) avg = Number(t.exam);
+
+      return { evalSum, cc, avg, ...getGradeMeta(avg) };
+    }
+
+    function getGradeMeta(avg) {
+      if (avg === null) return { remark: '—', fullRemark: '—', tierColor: '#cbd5e1', badge: 'b-gray' };
+      if (avg >= 18) return { remark: 'امتياز', fullRemark: 'امتياز، واصل التألق', tierColor: '#047857', badge: 'b-green' };
+      if (avg >= 16) return { remark: 'تهنئة', fullRemark: 'تهنئة، نتائج ممتازة', tierColor: '#16a34a', badge: 'b-green' };
+      if (avg >= 14) return { remark: 'تشجيع', fullRemark: 'تشجيع، نتائج جيدة جداً', tierColor: '#0284c7', badge: 'b-blue' };
+      if (avg >= 12) return { remark: 'لوحة شرف', fullRemark: 'لوحة شرف، عمل جيد', tierColor: '#2563eb', badge: 'b-blue' };
+      if (avg >= 10) return { remark: 'مقبول', fullRemark: 'مقبول، بإمكانك تقديم الأفضل', tierColor: '#d97706', badge: 'b-amber' };
+      if (avg >= 8)  return { remark: 'دون المتوسط', fullRemark: 'دون المتوسط، يحتاج إلى اجتهاد', tierColor: '#ea580c', badge: 'b-amber' };
+      return { remark: 'ضعيف', fullRemark: 'نتائج ضعيفة، يستوجب المرافقة', tierColor: '#dc2626', badge: 'b-red' };
+    }
+
+    function getClassStats(cls, termId) {
+      const rows = (cls.students || []).map(st => ({ student: st, ...calcTerm(st.terms[termId]) }));
+      const ranked = rows.filter(r => r.avg !== null).sort((a, b) => b.avg - a.avg);
+      ranked.forEach((r, i) => { r.rank = i + 1; });
+      rows.forEach(r => { if (r.avg === null) r.rank = '—'; });
+
+      const ev = rows.filter(r => r.avg !== null);
+      const count = rows.length;
+      const evalCount = ev.length;
+      const avg = evalCount ? +(ev.reduce((s, r) => s + r.avg, 0) / evalCount).toFixed(2) : null;
+      const passed = ev.filter(r => r.avg >= 10).length;
+      const passRate = evalCount ? +((passed / evalCount) * 100).toFixed(1) : null;
+      const max = evalCount ? Math.max(...ev.map(r => r.avg)) : null;
+      const min = evalCount ? Math.min(...ev.map(r => r.avg)) : null;
+
+      const dist = {
+        'امتياز': ev.filter(r => r.avg >= 18).length,
+        'تهنئة': ev.filter(r => r.avg >= 16 && r.avg < 18).length,
+        'تشجيع': ev.filter(r => r.avg >= 14 && r.avg < 16).length,
+        'لوحة شرف': ev.filter(r => r.avg >= 12 && r.avg < 14).length,
+        'مقبول': ev.filter(r => r.avg >= 10 && r.avg < 12).length,
+        'دون المتوسط': ev.filter(r => r.avg >= 8 && r.avg < 10).length,
+        'ضعيف': ev.filter(r => r.avg < 8).length
+      };
+      return { rows, count, evalCount, avg, passed, passRate, max, min, dist };
+    }
+
+    // ==================== NAVIGATION & UI HELPERS ====================
+    window.switchTab = function(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.d-tab, .m-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.toggleViewMode = function() {
+      const mobileNow = isMobileView();
+      viewMode = mobileNow ? 'desktop' : 'mobile';
+      document.body.classList.remove('mode-mobile', 'mode-desktop');
+      document.body.classList.add(viewMode === 'mobile' ? 'mode-mobile' : 'mode-desktop');
+      document.getElementById('view-toggle-ico').textContent = viewMode === 'mobile' ? '💻' : '📱';
+      document.getElementById('view-toggle-txt').textContent = viewMode === 'mobile' ? 'وضع الحاسوب' : 'وضع الهاتف';
+      renderAll();
+      showToast(viewMode === 'mobile' ? 'تم التبديل إلى وضع الهاتف' : 'تم التبديل إلى وضع الحاسوب');
+    };
+
+    window.toggleTheme = function() {
+      const dark = document.body.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+      document.getElementById('theme-btn').textContent = dark ? '☀️' : '🌙';
+    };
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function openModal(title, body, footer = '') {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = body;
+      document.getElementById('modal-ftr').innerHTML = footer;
+      document.getElementById('modal-bg').classList.add('open');
+    }
+
+    window.closeModal = function() {
+      document.getElementById('modal-bg').classList.remove('open');
+      stopSpeech();
+    };
+
+    function getLogoSrc() {
+      return localStorage.getItem(LOGO_KEY) || DEFAULT_LOGO_URL;
+    }
+
+    function updateHeader() {
+      const yr = getActiveYear();
+      populateProfileSelectors();
+      document.getElementById('hdr-logo').src = getLogoSrc();
+      document.getElementById('hdr-subtitle').textContent = `الأستاذ: ${yr.teacher} | مادة ${yr.subject} | ${yr.name}`;
+      const isParent = !!activeParentStudentRef;
+      document.getElementById('teacher-header-actions').style.display = isParent ? 'none' : 'flex';
+      document.getElementById('teacher-desktop-nav').style.display = isParent ? 'none' : '';
+      document.getElementById('teacher-mobile-nav').style.display = isParent ? 'none' : '';
+    }
+
+    function renderSelectorBar(includeSearch = true, includeAddBtn = false) {
+      const classes = getClasses();
+      return `
+        <div class="toolbar no-print">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div class="pill-bar">
+              ${classes.map(c => `<button class="pill ${currentClassId===c.id?'active':''}" onclick="selectClass('${c.id}')">${esc(c.name)}</button>`).join('')}
+            </div>
+            <div class="pill-bar">
+              ${TERMS.map(t => `<button class="pill ${currentTerm===t.id?'active-em':''}" onclick="selectTerm('${t.id}')">${t.name}</button>`).join('')}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            ${includeSearch ? `<input class="input" style="width:165px;" placeholder="🔍 بحث عن تلميذ..." value="${esc(searchQuery)}" oninput="setSearch(this.value)" />` : ''}
+            ${includeAddBtn ? `<button class="btn btn-em btn-sm" onclick="openAddStudentModal()">➕ تلميذ</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    window.selectClass = function(id) { currentClassId = id; renderAll(); };
+    window.selectTerm = function(id) { currentTerm = id; renderAll(); };
+    window.setSearch = function(val) { searchQuery = val; renderAll(); };
+
+    window.copyPhoneSyncLink = function() {
+      const url = new URL(window.location.href.split('?')[0]);
+      url.searchParams.set('room', roomId);
+      copyTextFallback(url.toString(), 'تم نسخ رابط مزامنة الهاتف بنجاح');
+    };
+
+    // ==================== RENDER ROUTER ====================
+    window.renderAll = function renderAll() {
+      updateHeader();
+      const main = document.getElementById('app-main');
+      if (activeParentStudentRef) {
+        renderParentPortalView(main);
+        return;
+      }
+      if (currentTab === 'dashboard') renderDashboard(main);
+      else if (currentTab === 'eval') renderEval(main);
+      else if (currentTab === 'grades') renderGrades(main);
+      else if (currentTab === 'slips') renderSlips(main);
+      else if (currentTab === 'stickers') renderStickers(main);
+      else if (currentTab === 'parents') renderParentsTab(main);
+      else if (currentTab === 'stats') renderStats(main);
+      else if (currentTab === 'annual') renderAnnual(main);
+      else if (currentTab === 'manage') renderManage(main);
+    };
+    const renderAll = window.renderAll;
+
+    // ==================== PARENT PORTAL VIEW (PRIVATE) ====================
+    function renderParentPortalView(el) {
+      const accessMode = store.parentAccessMode || 'full';
+      if (accessMode === 'disabled' && !activeParentStudentRef.teacherPreview) {
+        el.innerHTML = `
+          <div class="parent-portal-wrap">
+            <div class="card" style="text-align:center;padding:28px 18px;">
+              <div style="font-size:36px;margin-bottom:8px;">🔒</div>
+              <h3 style="font-size:17px;font-weight:800;color:var(--navy);margin-bottom:6px;">فضاء أولياء التلاميذ مغلق مؤقتاً</h3>
+              <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">قام أستاذ المادة بتعليق الاطلاع على الفضاء مؤقتاً، يُرجى المحاولة لاحقاً.</p>
+              <button class="btn btn-navy btn-sm" onclick="returnFromParentToLogin()">🏠 العودة إلى واجهة التطبيق الرئيسية</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const found = findStudentByPin(activeParentStudentRef.pin);
+      if (!found) {
+        el.innerHTML = `<div class="card" style="text-align:center;">تعذر العثور على بيانات التلميذ. <button class="btn btn-navy" onclick="returnFromParentToLogin()">العودة</button></div>`;
+        return;
+      }
+      const { year: yr, cls, student: st } = found;
+      const stats = getClassStats(cls, currentTerm);
+      const row = stats.rows.find(r => r.student.id === st.id) || calcTerm(st.terms[currentTerm]);
+      const t = st.terms[currentTerm] || {};
+      const termName = TERMS.find(x => x.id === currentTerm).name;
+      const messagesOnly = accessMode === 'messages_only';
+
+      el.innerHTML = `
+        <div class="parent-portal-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-navy btn-sm" onclick="returnFromParentToLogin()">
+              ${activeParentStudentRef.teacherPreview ? '🔙 العودة إلى فضاء الأستاذ' : '🏠 العودة إلى واجهة التطبيق الرئيسية'}
+            </button>
+            <div class="pill-bar">
+              ${TERMS.map(tm => `<button class="pill ${currentTerm===tm.id?'active-em':''}" onclick="selectTerm('${tm.id}')">${tm.name}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="parent-hero">
+            <span style="display:inline-block;padding:3px 11px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(201,162,75,0.25);color:var(--gold-light);border:1px solid rgba(201,162,75,0.5);">
+              فضاء متابعة ولي التلميذ — ${esc(yr.name)}
+            </span>
+            <h2 style="font-size:21px;font-weight:800;margin-top:6px;">${esc(st.name)}</h2>
+            <p style="font-size:12.5px;color:#cbd5e1;margin-top:3px;">القسم: <strong>${esc(cls.name)}</strong> | مادة ${esc(yr.subject)} | الأستاذ: ${esc(yr.teacher)}</p>
+          </div>
+
+          ${t.parentNote ? `
+            <div class="card" style="border-right:5px solid ${t.isUrgent ? '#dc2626' : 'var(--emerald)'};${t.isUrgent ? 'background:#fef2f2;border-color:#fca5a5;' : 'background:#ecfdf5;border-color:#a7f3d0;'}">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                <h4 style="font-size:14.5px;font-weight:800;color:${t.isUrgent ? '#b91c1c' : '#065f46'};">
+                  ${t.isUrgent ? '🚨 رسالة طارئة وهامة من أستاذ المادة:' : '🌟 رسالة تحفيزية وتقدير من أستاذ المادة:'}
+                </h4>
+                ${t.isUrgent ? `<span class="badge b-red">عاجل</span>` : `<span class="badge b-green">إشادة وتقدير</span>`}
+              </div>
+              <p style="font-size:13.5px;font-weight:700;color:${t.isUrgent ? '#7f1d1d' : '#064e3b'};line-height:1.65;">${esc(t.parentNote)}</p>
+            </div>
+          ` : (messagesOnly ? `
+            <div class="card" style="text-align:center;padding:20px;">
+              <p style="font-size:13.5px;font-weight:700;color:var(--muted);">📭 لا توجد رسائل أو ملاحظات مسجّلة لابنكم في ${termName} حالياً.</p>
+            </div>
+          ` : '')}
+
+          ${messagesOnly ? `
+            <div class="card" style="text-align:center;background:var(--card-alt);border:1px dashed var(--border);">
+              <div style="font-size:24px;margin-bottom:4px;">🔒</div>
+              <strong style="font-size:13.5px;color:var(--navy);">عرض العلامات والمعدلات موقوف مؤقتاً</strong>
+              <p style="font-size:12px;color:var(--muted);margin-top:3px;">أبقى أستاذ المادة خدمة الرسائل والتنبيهات مفعّلة فقط في الوقت الحالي.</p>
+            </div>
+          ` : `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h3 style="font-size:15.5px;font-weight:800;">📊 نتائج ${termName}</h3>
+                <span class="badge ${row.badge}">${row.fullRemark}</span>
+              </div>
+
+              <div class="parent-grade-grid">
+                <div class="p-stat-box">
+                  <div style="font-size:11.5px;color:var(--muted);font-weight:700;">التقويم المستمر (/20)</div>
+                  <div style="font-size:22px;font-weight:800;color:var(--navy);margin-top:2px;">${row.evalSum}</div>
+                </div>
+                <div class="p-stat-box">
+                  <div style="font-size:11.5px;color:var(--muted);font-weight:700;">الفرض المحروس (/20)</div>
+                  <div style="font-size:22px;font-weight:800;color:var(--navy);margin-top:2px;">${t.test ?? '—'}</div>
+                </div>
+                <div class="p-stat-box">
+                  <div style="font-size:11.5px;color:var(--muted);font-weight:700;">الاختبار الفصلي (/20)</div>
+                  <div style="font-size:22px;font-weight:800;color:var(--navy);margin-top:2px;">${t.exam ?? '—'}</div>
+                </div>
+                <div class="p-stat-box" style="border-color:${row.tierColor};">
+                  <div style="font-size:11.5px;color:var(--muted);font-weight:700;">المعدل الفصلي (/20)</div>
+                  <div style="font-size:24px;font-weight:800;color:${row.tierColor};margin-top:2px;">${row.avg !== null ? row.avg.toFixed(2) : '—'}</div>
+                </div>
+              </div>
+
+              <div style="margin-top:12px;padding:10px;background:var(--bg);border-radius:10px;display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+                <span>الرتبة في القسم: <strong>${row.rank ?? '—'}</strong></span>
+                <span>معدل المراقبة: <strong>${row.cc !== null ? row.cc.toFixed(2) : '—'}</strong></span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4 style="font-size:14px;font-weight:800;margin-bottom:10px;">📋 تفصيل عناصر التقويم المستمر (${termName})</h4>
+              <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;">
+                <div class="p-stat-box" style="padding:8px 4px;"><div style="font-size:10.5px;color:var(--muted);">الكراس /5</div><strong>${t.c1 ?? 0}</strong></div>
+                <div class="p-stat-box" style="padding:8px 4px;"><div style="font-size:10.5px;color:var(--muted);">الهندام /3</div><strong>${t.c2 ?? 0}</strong></div>
+                <div class="p-stat-box" style="padding:8px 4px;"><div style="font-size:10.5px;color:var(--muted);">الانضباط /5</div><strong>${t.c3 ?? 0}</strong></div>
+                <div class="p-stat-box" style="padding:8px 4px;"><div style="font-size:10.5px;color:var(--muted);">أ.م /5</div><strong>${t.c4 ?? 0}</strong></div>
+                <div class="p-stat-box" style="padding:8px 4px;"><div style="font-size:10.5px;color:var(--muted);">الإبداع /2</div><strong>${t.c5 ?? 0}</strong></div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // ==================== TAB 2: CONTINUOUS ASSESSMENT ====================
+    window.setEvalVal = function(stId, key, val, max) {
+      const cls = getSelectedClass();
+      const st = cls?.students.find(s => s.id === stId);
+      if (!st) return;
+      let n = parseFloat(val);
+      if (isNaN(n) || n < 0) n = 0;
+      if (n > max) n = max;
+      st.terms[currentTerm][key] = n;
+      persistStore();
+      renderAll();
+    };
+
+    window.stepEvalVal = function(stId, key, delta, max) {
+      const cls = getSelectedClass();
+      const st = cls?.students.find(s => s.id === stId);
+      if (!st) return;
+      const cur = Number(st.terms[currentTerm][key]) || 0;
+      st.terms[currentTerm][key] = Math.max(0, Math.min(max, +(cur + delta).toFixed(2)));
+      persistStore();
+      renderAll();
+    };
+
+    function renderEval(el) {
+      const cls = getSelectedClass();
+      if (!cls) { el.innerHTML = `<div class="card">لا توجد أفواج حالياً.</div>`; return; }
+      const q = searchQuery.trim().toLowerCase();
+      const list = cls.students.filter(s => !q || s.name.toLowerCase().includes(q));
+      const mobile = isMobileView();
+
+      let content = '';
+      if (!mobile) {
+        content = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الرقم</th>
+                  <th class="right">اللقب والاسم</th>
+                  <th>الكراس (/5)</th>
+                  <th>الهندام (/3)</th>
+                  <th>الانضباط (/5)</th>
+                  <th>أ.م (/5)</th>
+                  <th>الإبداع (/2)</th>
+                  <th>المجموع (/20)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map((st, idx) => {
+                  const t = st.terms[currentTerm];
+                  const res = calcTerm(t);
+                  return `
+                    <tr>
+                      <td>${idx + 1}</td>
+                      <td class="right"><strong>${esc(st.name)}</strong></td>
+                      <td><input type="number" step="0.5" min="0" max="5" class="num-cell-input" value="${t.c1}" onchange="setEvalVal(${st.id},'c1',this.value,5)" /></td>
+                      <td><input type="number" step="0.5" min="0" max="3" class="num-cell-input" value="${t.c2}" onchange="setEvalVal(${st.id},'c2',this.value,3)" /></td>
+                      <td><input type="number" step="0.5" min="0" max="5" class="num-cell-input" value="${t.c3}" onchange="setEvalVal(${st.id},'c3',this.value,5)" /></td>
+                      <td><input type="number" step="0.5" min="0" max="5" class="num-cell-input" value="${t.c4}" onchange="setEvalVal(${st.id},'c4',this.value,5)" /></td>
+                      <td><input type="number" step="0.5" min="0" max="2" class="num-cell-input" value="${t.c5}" onchange="setEvalVal(${st.id},'c5',this.value,2)" /></td>
+                      <td><span class="badge ${res.evalSum>=10?'b-green':'b-red'}">${res.evalSum} / 20</span></td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      } else {
+        const cols = [
+          { k:'c1', l:'الكراس', m:5 },
+          { k:'c2', l:'الهندام', m:3 },
+          { k:'c3', l:'الانضباط', m:5 },
+          { k:'c4', l:'أ.م', m:5 },
+          { k:'c5', l:'الإبداع', m:2 }
+        ];
+        content = `
+          <div class="m-cards-grid">
+            ${list.map((st, idx) => {
+              const t = st.terms[currentTerm];
+              const res = calcTerm(t);
+              return `
+                <div class="st-card">
+                  <div class="st-card-top">
+                    <strong>${idx + 1}. ${esc(st.name)}</strong>
+                    <span class="badge ${res.evalSum>=10?'b-green':'b-red'}">${res.evalSum} / 20</span>
+                  </div>
+                  ${cols.map(f => `
+                    <div class="stepper-row">
+                      <span style="font-size:12.5px;font-weight:700;">${f.l} (/${f.m})</span>
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <button class="step-btn" onclick="stepEvalVal(${st.id},'${f.k}',-0.5,${f.m})">−</button>
+                        <strong style="min-width:28px;text-align:center;font-size:14px;">${t[f.k]}</strong>
+                        <button class="step-btn" onclick="stepEvalVal(${st.id},'${f.k}',0.5,${f.m})">+</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      el.innerHTML = renderSelectorBar(true, true) + content;
+    }
+
+    // ==================== TAB 3: TRIMESTER GRADES ====================
+    window.setGradeVal = function(stId, key, val) {
+      const cls = getSelectedClass();
+      const st = cls?.students.find(s => s.id === stId);
+      if (!st) return;
+      if (val === '' || val === null) {
+        st.terms[currentTerm][key] = null;
+      } else {
+        let n = parseFloat(val);
+        st.terms[currentTerm][key] = isNaN(n) ? null : Math.max(0, Math.min(20, n));
+      }
+      persistStore();
+      renderAll();
+    };
+
+    function renderGrades(el) {
+      const cls = getSelectedClass();
+      if (!cls) { el.innerHTML = `<div class="card">لا توجد أفواج حالياً.</div>`; return; }
+      const stats = getClassStats(cls, currentTerm);
+      const q = searchQuery.trim().toLowerCase();
+      const rows = stats.rows.filter(r => !q || r.student.name.toLowerCase().includes(q));
+      const mobile = isMobileView();
+
+      let content = '';
+      if (!mobile) {
+        content = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الرقم</th>
+                  <th title="تحديد للقصاصات المختارة">⭐</th>
+                  <th class="right">اللقب والاسم</th>
+                  <th>التقويم (/20)</th>
+                  <th>الفرض (/20)</th>
+                  <th>معدل المراقبة</th>
+                  <th>الاختبار (/20)</th>
+                  <th>المعدل الفصلي</th>
+                  <th>الرتبة</th>
+                  <th>الملاحظة</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((r, idx) => {
+                  const t = r.student.terms[currentTerm];
+                  return `
+                    <tr>
+                      <td>${idx + 1}</td>
+                      <td>
+                        <button type="button" onclick="toggleSlipSelection('${cls.id}', ${r.student.id})" title="تحديد/إلغاء تحديد للقصاصات المختارة" style="background:none;border:none;font-size:16px;cursor:pointer;opacity:${r.student.selected ? '1' : '0.3'};">
+                          ${r.student.selected ? '⭐' : '☆'}
+                        </button>
+                      </td>
+                      <td class="right"><strong>${esc(r.student.name)}</strong></td>
+                      <td>${r.evalSum}</td>
+                      <td><input type="number" step="0.25" min="0" max="20" class="num-cell-input" value="${t.test ?? ''}" placeholder="—" onchange="setGradeVal(${r.student.id},'test',this.value)" /></td>
+                      <td>${r.cc !== null ? r.cc.toFixed(2) : '—'}</td>
+                      <td><input type="number" step="0.25" min="0" max="20" class="num-cell-input" value="${t.exam ?? ''}" placeholder="—" onchange="setGradeVal(${r.student.id},'exam',this.value)" /></td>
+                      <td><strong>${r.avg !== null ? r.avg.toFixed(2) : '—'}</strong></td>
+                      <td>${r.rank}</td>
+                      <td><span class="badge ${r.badge}">${r.remark}</span></td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      } else {
+        content = `
+          <div class="m-cards-grid">
+            ${rows.map((r, idx) => {
+              const t = r.student.terms[currentTerm];
+              return `
+                <div class="st-card">
+                  <div class="st-card-top">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <button type="button" onclick="toggleSlipSelection('${cls.id}', ${r.student.id})" style="background:none;border:none;font-size:17px;cursor:pointer;">${r.student.selected ? '⭐' : '☆'}</button>
+                      <strong>${idx + 1}. ${esc(r.student.name)}</strong>
+                    </div>
+                    <span class="badge ${r.badge}">${r.avg !== null ? r.avg.toFixed(2) : '—'} (${r.remark})</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div>
+                      <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">الفرض (/20)</div>
+                      <input type="number" step="0.25" min="0" max="20" class="input" value="${t.test ?? ''}" placeholder="—" onchange="setGradeVal(${r.student.id},'test',this.value)" />
+                    </div>
+                    <div>
+                      <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">الاختبار (/20)</div>
+                      <input type="number" step="0.25" min="0" max="20" class="input" value="${t.exam ?? ''}" placeholder="—" onchange="setGradeVal(${r.student.id},'exam',this.value)" />
+                    </div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding-top:6px;border-top:1px dashed var(--border-soft);">
+                    <span>التقويم: <strong>${r.evalSum}</strong></span>
+                    <span>المراقبة: <strong>${r.cc !== null ? r.cc.toFixed(2) : '—'}</strong></span>
+                    <span>الرتبة: <strong>${r.rank}</strong></span>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      el.innerHTML = renderSelectorBar(true, false) + content;
+    }
+
+    // ==================== TAB 4: SYNCED SLIPS ====================
+    window.toggleSlipSelection = function(clsId, stId) {
+      const cls = getClasses().find(c => c.id === clsId);
+      const st = cls?.students.find(s => s.id === stId);
+      if (!st) return;
+      st.selected = !st.selected;
+      persistStore();
+      renderAll();
+    };
+
+    function renderSlips(el) {
+      const yr = getActiveYear();
+      const classes = getClasses();
+      const cls = getSelectedClass();
+      const termName = TERMS.find(t => t.id === currentTerm).name;
+      let items = [];
+      let selectedCount = 0;
+
+      classes.forEach(c => {
+        (c.students || []).forEach(s => { if (s.selected) selectedCount++; });
+      });
+
+      if (slipsMode === 'selected') {
+        classes.forEach(c => {
+          const stats = getClassStats(c, currentTerm);
+          stats.rows.forEach((r, idx) => {
+            if (r.student.selected) items.push({ cls: c, row: r, num: idx + 1 });
+          });
+        });
+      } else if (cls) {
+        const stats = getClassStats(cls, currentTerm);
+        const q = searchQuery.trim().toLowerCase();
+        stats.rows.forEach((r, idx) => {
+          if (!q || r.student.name.toLowerCase().includes(q)) items.push({ cls, row: r, num: idx + 1 });
+        });
+      }
+
+      el.innerHTML = `
+        <div class="toolbar no-print">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div class="pill-bar">
+              <button type="button" class="pill ${slipsMode==='class'?'active':''}" onclick="slipsMode='class';renderAll();">📋 كامل الفوج (${cls ? cls.students.length : 0})</button>
+              <button type="button" class="pill ${slipsMode==='selected'?'active':''}" onclick="slipsMode='selected';renderAll();">⭐ القصاصات المختارة (${selectedCount})</button>
+            </div>
+            ${slipsMode === 'class' ? `
+              <div class="pill-bar">
+                ${classes.map(c => `<button type="button" class="pill ${currentClassId===c.id?'active-em':''}" onclick="selectClass('${c.id}')">${esc(c.name)}</button>`).join('')}
+              </div>` : ''}
+          </div>
+          <button type="button" class="btn btn-navy btn-sm" onclick="printCurrentWorkspace()">🖨️ طباعة القصاصات (${items.length})</button>
+        </div>
+
+        ${items.length === 0 ? `
+          <div class="card" style="text-align:center;padding:28px 16px;">
+            <div style="font-size:32px;margin-bottom:6px;">🖨️</div>
+            <strong style="font-size:15px;color:var(--navy);">لا توجد قصاصات محددة للعرض حالياً</strong>
+            <p style="font-size:12.5px;color:var(--muted);margin:6px 0 12px;">اضغط على نجمة (⭐) بجانب أي تلميذ في تبويب «كشف النقاط» لإضافته إلى القصاصات المختارة، أو اعرض كامل الفوج مباشرة.</p>
+            <button type="button" class="btn btn-em btn-sm" onclick="slipsMode='class';renderAll();">📋 عرض قصاصات كامل الفوج</button>
+          </div>
+        ` : `
+        <div class="slips-grid">
+          ${items.map(({ cls: c, row: r, num }) => {
+            const t = r.student.terms[currentTerm];
+            return `
+              <div class="slip-card">
+                <div class="slip-bar" style="background:${r.tierColor};"></div>
+                <div class="slip-body">
+                  <div class="slip-hdr">${esc(yr.school)} | ${esc(yr.name)}</div>
+                  <div class="slip-sub">قصاصة نقاط مادة ${esc(yr.subject)} — ${termName}</div>
+                  <div class="slip-meta">
+                    <span>التلميذ(ة): ${esc(r.student.name)}</span>
+                    <span>القسم: ${esc(c.name)} | الرقم: ${num}</span>
+                  </div>
+                  <table class="slip-mini-tbl">
+                    <thead><tr><th>الكراس /5</th><th>الهندام /3</th><th>الانضباط /5</th><th>أ.م /5</th><th>الإبداع /2</th></tr></thead>
+                    <tbody><tr><td>${t.c1}</td><td>${t.c2}</td><td>${t.c3}</td><td>${t.c4}</td><td>${t.c5}</td></tr></tbody>
+                  </table>
+                  <table class="slip-mini-tbl">
+                    <thead><tr><th class="navy-th">التقويم</th><th class="navy-th">الفرض</th><th class="navy-th">المراقبة</th><th class="navy-th">الاختبار</th><th class="navy-th">المعدل الفصلي</th></tr></thead>
+                    <tbody><tr><td>${r.evalSum}</td><td>${t.test ?? '—'}</td><td>${r.cc !== null ? r.cc.toFixed(2) : '—'}</td><td>${t.exam ?? '—'}</td><td style="color:${r.tierColor};font-size:12px;">${r.avg !== null ? r.avg.toFixed(2) : '—'}</td></tr></tbody>
+                  </table>
+                  <div class="slip-foot">
+                    <span>الرتبة: ${r.rank}</span>
+                    <span style="color:${r.tierColor};">الملاحظة: ${r.fullRemark}</span>
+                  </div>
+                  <div class="slip-sign">
+                    <span>إمضاء الأستاذ: ${esc(yr.teacher)}</span>
+                    <span>إمضاء الولي: .........................</span>
+                  </div>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`}
+      `;
+    }
+
+    // ==================== TAB 5: MOTIVATIONAL NOTEBOOK STICKERS ====================
+    function renderStickers(el) {
+      const yr = getActiveYear();
+      const classes = getClasses();
+      const stickers = [];
+
+      classes.forEach(c => {
+        if (stickerClassFilter !== 'all' && c.id !== stickerClassFilter) return;
+        c.students.forEach((st, idx) => {
+          const t = st.terms[currentTerm];
+          const res = calcTerm(t);
+          const testVal = t.test !== null && t.test !== '' ? Number(t.test) : null;
+          const score = res.cc !== null ? res.cc : res.evalSum;
+          const qualifies = stickerCriterion === 'both'
+            ? (res.evalSum >= stickerThreshold && testVal !== null && testVal >= stickerThreshold)
+            : (score >= stickerThreshold);
+          if (!qualifies) return;
+
+          const tier = score >= 17.5 ? 'gold' : (score >= 15.5 ? 'emerald' : 'blue');
+          const themes = {
+            gold: { border: '#c9a24b', bg: '#fffbeb', ribbon: 'linear-gradient(90deg,#b45309,#f59e0b,#c9a24b)', badgeBg: '#fef3c7', badgeCol: '#92400e', medal: '👑 وسام الامتياز الذهبي', note: 'تلميذ(ة) متألّق(ة) ومجتهد(ة) ومثالٌ يُحتذى به' },
+            emerald: { border: '#0e6b4e', bg: '#ecfdf5', ribbon: 'linear-gradient(90deg,#065f46,#10b981,#34d399)', badgeBg: '#d1fae5', badgeCol: '#065f46', medal: '🏆 درع التألّق والتفوّق', note: 'تلميذ(ة) مثابر(ة) وطموح(ة) وذو همّة عالية' },
+            blue: { border: '#1d4ed8', bg: '#eff6ff', ribbon: 'linear-gradient(90deg,#1e3a8a,#2563eb,#60a5fa)', badgeBg: '#dbeafe', badgeCol: '#1e40af', medal: '🌟 نجم الإتقان والمثابرة', note: 'تلميذ(ة) مجدّ(ة) ومبادر(ة) في طلب العلم' }
+          };
+          const th = themes[tier];
+          const pool = MOTIVATIONAL_PHRASES[tier];
+          const quote = pool[(st.id + idx) % pool.length];
+          stickers.push({ cls: c, st, th, quote });
+        });
+      });
+
+      el.innerHTML = `
+        <div class="toolbar no-print">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select class="select" style="width:130px;" onchange="stickerClassFilter=this.value;renderAll();">
+              <option value="all" ${stickerClassFilter==='all'?'selected':''}>جميع الأفواج</option>
+              ${classes.map(c => `<option value="${c.id}" ${stickerClassFilter===c.id?'selected':''}>فوج ${esc(c.name)}</option>`).join('')}
+            </select>
+            <select class="select" style="width:170px;" onchange="stickerCriterion=this.value;renderAll();">
+              <option value="cc" ${stickerCriterion==='cc'?'selected':''}>معدل المراقبة المستمرة</option>
+              <option value="both" ${stickerCriterion==='both'?'selected':''}>التقويم والفرض معاً</option>
+            </select>
+            <select class="select" style="width:140px;" onchange="stickerThreshold=Number(this.value);renderAll();">
+              ${[12, 14, 15, 16, 17, 18].map(v => `<option value="${v}" ${stickerThreshold===v?'selected':''}>عتبة ${v} / 20</option>`).join('')}
+            </select>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="window.print()">🖨️ طباعة اللصيقات التحفيزية (${stickers.length})</button>
+        </div>
+
+        <div class="stickers-grid">
+          ${stickers.map(({ cls: c, st, th, quote }) => `
+            <div class="sticker-card" style="border:2px solid ${th.border};background:${th.bg};">
+              <div class="sticker-ribbon" style="background:${th.ribbon};"></div>
+              <div class="sticker-top">
+                <div class="sticker-brand">
+                  <img src="${getLogoSrc()}" class="sticker-logo" style="border:2px solid ${th.border};" alt="الإتقان" />
+                  <div>
+                    <div class="font-brand" style="font-size:18px;color:#0f2c4c;line-height:1;">الإتقان</div>
+                    <div style="font-size:10px;color:#475569;font-weight:700;">${esc(yr.school)}</div>
+                  </div>
+                </div>
+                <span class="sticker-medal" style="background:${th.badgeBg};color:${th.badgeCol};">${th.medal}</span>
+              </div>
+
+              <div class="sticker-student-box" style="background:#ffffff;border:1px solid ${th.border};">
+                <div class="sticker-student-name" style="color:#0f2c4c;">${esc(st.name)}</div>
+                <div style="font-size:11.5px;color:#0e6b4e;font-weight:800;">القسم: ${esc(c.name)} | مادة ${esc(yr.subject)}</div>
+                <div class="sticker-student-note" style="color:${th.badgeCol};">${th.note}</div>
+              </div>
+
+              <div class="sticker-quote" style="color:#0f2c4c;">${quote}</div>
+
+              <div class="sticker-sign">
+                <span>أستاذ المادة: ${esc(yr.teacher)}</span>
+                <span>${esc(yr.name)}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // ==================== TAB 6: PARENTS PORTAL MANAGEMENT ====================
+    window.previewAsParent = function(clsId, stId) {
+      const cls = getClasses().find(c => c.id === clsId);
+      const st = cls?.students.find(s => s.id === stId);
+      if (!cls || !st) return;
+      activeParentStudentRef = { classId: cls.id, studentId: st.id, pin: st.pin, teacherPreview: true };
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.saveParentNote = function(clsId, stId, note) {
+      const cls = getClasses().find(c => c.id === clsId);
+      const st = cls?.students.find(s => s.id === stId);
+      if (!st) return;
+      st.terms[currentTerm].parentNote = note.trim();
+      if (!note.trim()) st.terms[currentTerm].isUrgent = false;
+      persistStore();
+      showToast('تم حفظ رسالة ولي التلميذ');
+    };
+
+    window.toggleUrgentNote = function(clsId, stId) {
+      const cls = getClasses().find(c => c.id === clsId);
+      const st = cls?.students.find(s => s.id === stId);
+      if (!st) return;
+      const t = st.terms[currentTerm];
+      t.isUrgent = !t.isUrgent;
+      if (t.isUrgent && !t.parentNote) t.parentNote = URGENT_TEMPLATES[0];
+      persistStore();
+      renderAll();
+      showToast(t.isUrgent ? '🚨 تم تفعيل حالة الطوارئ لرسالة الولي' : 'تم إلغاء صفة الاستعجال');
+    };
+
+    window.openParentMsgModal = function(clsId, stId) {
+      const cls = getClasses().find(c => c.id === clsId);
+      const st = cls?.students.find(s => s.id === stId);
+      if (!cls || !st) return;
+      const t = st.terms[currentTerm];
+      openModal(`💬 رسالة تحفيزية أو تنبيه لولي: ${st.name}`,
+        `<div style="display:flex;flex-direction:column;gap:10px;">
+          <label style="font-size:12px;font-weight:700;color:var(--emerald);">🌟 اختر رسالة تحفيزية وتهنئة جاهزة:</label>
+          <select class="select" onchange="if(this.value){document.getElementById('modal-p-note').value=this.value;document.getElementById('modal-p-urgent').checked=false;}">
+            <option value="">— اختر رسالة تحفيزية / شكر وتقدير —</option>
+            ${MOTIVATIONAL_PARENT_TEMPLATES.map(tpl => `<option value="${esc(tpl)}">${esc(tpl)}</option>`).join('')}
+          </select>
+          <label style="font-size:12px;font-weight:700;color:#b91c1c;">🚨 أو اختر تنبيهاً للحالات الطارئة:</label>
+          <select class="select" onchange="if(this.value){document.getElementById('modal-p-note').value=this.value;document.getElementById('modal-p-urgent').checked=true;}">
+            <option value="">— اختر رسالة طارئة جاهزة —</option>
+            ${URGENT_TEMPLATES.map(tpl => `<option value="${esc(tpl)}">${esc(tpl)}</option>`).join('')}
+          </select>
+          <label style="font-size:12px;font-weight:700;color:var(--muted);">نص الرسالة الموجهة للولي (يمكنك تعديله):</label>
+          <textarea id="modal-p-note" rows="3" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:13px;font-weight:600;" placeholder="اكتب رسالتك التحفيزية أو ملاحظتك هنا...">${esc(t.parentNote || '')}</textarea>
+          <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12.5px;font-weight:800;cursor:pointer;">
+            <input type="checkbox" id="modal-p-urgent" ${t.isUrgent ? 'checked' : ''} style="width:16px;height:16px;accent-color:#dc2626;" />
+            <span>🚨 تصنيف كرسالة طارئة وعاجلة (تظهر بإطار أحمر بارز للولي)</span>
+          </label>
+        </div>`,
+        `<button class="btn btn-danger btn-sm" onclick="clearParentMsgModal('${clsId}',${stId})">🗑️ مسح الرسالة</button>
+         <button class="btn" onclick="closeModal()">إلغاء</button>
+         <button class="btn btn-em" onclick="saveParentMsgModal('${clsId}',${stId})">💾 حفظ وإرسال</button>`
+      );
+    };
+
+    window.saveParentMsgModal = function(clsId, stId) {
+      const cls = getClasses().find(c => c.id === clsId);
+      const st = cls?.students.find(s => s.id === stId);
+      if (!st) return;
+      const txt = document.getElementById('modal-p-note').value.trim();
+      const urg = document.getElementById('modal-p-urgent').checked;
+      st.terms[currentTerm].parentNote = txt;
+      st.terms[currentTerm].isUrgent = txt ? urg : false;
+      persistStore();
+      closeModal();
+      renderAll();
+      showToast(st.terms[currentTerm].isUrgent ? '🚨 تم حفظ الرسالة الطارئة للولي' : 'تم حفظ ملاحظة الولي');
+    };
+
+    window.clearParentMsgModal = function(clsId, stId) {
+      const cls = getClasses().find(c => c.id === clsId);
+      const st = cls?.students.find(s => s.id === stId);
+      if (!st) return;
+      st.terms[currentTerm].parentNote = '';
+      st.terms[currentTerm].isUrgent = false;
+      persistStore();
+      closeModal();
+      renderAll();
+      showToast('تم مسح الرسالة');
+    };
+
+    window.copyParentPinOnly = function(clsId, stId) {
+      const cls = getClasses().find(c => c.id === clsId);
+      const st = cls?.students.find(s => s.id === stId);
+      if (!st) return;
+      copyTextFallback(st.pin, `تم نسخ الرمز السري: ${st.pin}`);
+    };
+
+    window.copyParentInvite = function(clsId, stId) {
+      const yr = getActiveYear();
+      const cls = getClasses().find(c => c.id === clsId);
+      const st = cls?.students.find(s => s.id === stId);
+      if (!cls || !st) return;
+      const t = st.terms[currentTerm] || {};
+      const baseHref = (customPortalUrl || window.location.href.split('?')[0].split('#')[0]).trim();
+      let inviteUrl = baseHref;
+      try {
+        const url = new URL(baseHref);
+        if (roomId && roomId !== DEFAULT_ROOM_ID) url.searchParams.set('room', roomId);
+        url.searchParams.set('p', st.pin);
+        url.hash = `p=${encodeURIComponent(st.pin)}`;
+        inviteUrl = url.toString();
+      } catch (e) {}
+      const headerPrefix = t.isUrgent ? '🚨 تنبيه عاجل من أستاذ المادة:\n' : (t.parentNote ? '🌟 رسالة من أستاذ المادة لولي التلميذ:\n' : '');
+      const msg = `${headerPrefix}فضاء متابعة التلميذ(ة): ${st.name} (${cls.name})\nمادة ${yr.subject} — الأستاذ: ${yr.teacher}\nالرمز السري (PIN): ${st.pin}\nالرابط المباشر: ${inviteUrl}`;
+      copyTextFallback(msg, `تم نسخ دعوة ورمز ولي التلميذ: ${st.name}`);
+    };
+
+    window.switchParentsSubView = function(view) {
+      parentsSubView = view;
+      renderAll();
+    };
+
+    window.printParentInviteCards = function() {
+      parentsSubView = 'cards';
+      renderAll();
+      setTimeout(() => window.print(), 150);
+    };
+
+    function buildStudentDirectPortalUrl(baseHref, pin) {
+      const cleanBase = String(baseHref || '').trim();
+      if (!cleanBase) return '';
+      try {
+        const url = new URL(cleanBase);
+        if (roomId && roomId !== DEFAULT_ROOM_ID) url.searchParams.set('room', roomId);
+        url.searchParams.set('p', pin);
+        url.hash = `p=${encodeURIComponent(pin)}`;
+        return url.toString();
+      } catch (e) {
+        const sep = cleanBase.includes('?') ? '&' : '?';
+        return `${cleanBase}${sep}p=${encodeURIComponent(pin)}#p=${encodeURIComponent(pin)}`;
+      }
+    }
+
+    function generateQrImgHtml(targetUrl, sizePx = 76) {
+      const safeUrl = String(targetUrl || '').trim();
+      if (!safeUrl) return '';
+      if (typeof window.qrcode === 'function') {
+        try {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(safeUrl);
+          qr.make();
+          const dataUri = qr.createDataURL(4, 2);
+          return `<img src="${dataUri}" alt="QR" style="width:${sizePx}px;height:${sizePx}px;display:block;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;padding:2px;" />`;
+        } catch (e) {}
+      }
+      const fallbackSrc = `https://api.qrserver.com/v1/create-qr-code/?size=${sizePx * 2}x${sizePx * 2}&margin=2&data=${encodeURIComponent(safeUrl)}`;
+      return `<img src="${fallbackSrc}" alt="QR" style="width:${sizePx}px;height:${sizePx}px;display:block;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;padding:2px;" />`;
+    }
+
+    window.refreshParentCardsQrAndLinks = function(rawBaseUrl, defaultBaseUrl) {
+      const effectiveBase = (rawBaseUrl || '').trim() || defaultBaseUrl;
+      customPortalUrl = effectiveBase;
+      document.querySelectorAll('.slip-portal-url-txt').forEach(x => {
+        x.textContent = effectiveBase;
+      });
+      document.querySelectorAll('.slip-qr-slot').forEach(slot => {
+        const pin = slot.getAttribute('data-pin') || '';
+        const directUrl = buildStudentDirectPortalUrl(effectiveBase, pin);
+        slot.innerHTML = generateQrImgHtml(directUrl, 74);
+      });
+    };
+
+    function renderParentsTab(el) {
+      ensureAllStudentPins();
+      const yr = getActiveYear();
+      const cls = getSelectedClass();
+      if (!cls) { el.innerHTML = `<div class="card">لا توجد أفواج حالياً.</div>`; return; }
+      const q = searchQuery.trim().toLowerCase();
+      const stats = getClassStats(cls, currentTerm);
+      const rows = stats.rows.filter(r => !q || r.student.name.toLowerCase().includes(q));
+      const termName = TERMS.find(t => t.id === currentTerm).name;
+      const accessMode = store.parentAccessMode || 'full';
+      const defaultBaseUrl = window.location.href.split('?')[0].split('#')[0];
+      const activePortalUrl = (customPortalUrl || defaultBaseUrl).trim();
+
+      el.innerHTML = `
+        ${renderSelectorBar(true, false)}
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;" class="no-print">
+            <div>
+              <h3 style="font-size:16px;font-weight:800;">👨‍👩‍👧 فضاء أولياء التلاميذ — فوج ${esc(cls.name)} (${termName})</h3>
+              <p style="font-size:12px;color:var(--muted);">تحكّم في صلاحية اطلاع الأولياء، أرسل الرسائل، أو اطبع قصاصات الدعوة والرموز السرية لتوزيعها على التلاميذ.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <div class="pill-bar">
+                <button type="button" class="pill ${parentsSubView==='list'?'active':''}" onclick="switchParentsSubView('list')">📋 قائمة المتابعة والرسائل</button>
+                <button type="button" class="pill ${parentsSubView==='cards'?'active-em':''}" onclick="switchParentsSubView('cards')">✂️ قصاصات الدعوة للطباعة (${rows.length})</button>
+              </div>
+              <div class="pill-bar">
+                <button type="button" class="pill ${accessMode==='full'?'active-em':''}" onclick="setParentAccessMode('full')">✅ العلامات + الرسائل</button>
+                <button type="button" class="pill ${accessMode==='messages_only'?'active':''}" onclick="setParentAccessMode('messages_only')">💬 الرسائل فقط</button>
+                <button type="button" class="pill" style="${accessMode==='disabled'?'background:#dc2626;color:#fff;':''}" onclick="setParentAccessMode('disabled')">🔒 تعطيل</button>
+              </div>
+            </div>
+          </div>
+
+          ${parentsSubView === 'cards' ? `
+            <div class="toolbar no-print" style="margin-bottom:14px;background:var(--bg);">
+              <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:5px;">
+                <label style="font-size:11.5px;font-weight:800;color:var(--navy);">🌐 رابط البرنامج الظاهر في القصاصات ورمز QR:</label>
+                <input id="inp-portal-url" class="input" style="direction:ltr;text-align:left;font-size:12px;" value="${esc(activePortalUrl)}" oninput="refreshParentCardsQrAndLinks(this.value, '${esc(defaultBaseUrl)}');" />
+              </div>
+              <div style="flex:1.4;min-width:240px;display:flex;flex-direction:column;gap:5px;">
+                <label style="font-size:11.5px;font-weight:800;color:var(--emerald);">✉️ الكلمة الترحيبية للأولياء:</label>
+                <input id="inp-welcome-txt" class="input" style="font-size:12px;" value="${esc(welcomeBannerText)}" oninput="welcomeBannerText=this.value;document.querySelectorAll('.slip-welcome-txt').forEach(x=>x.textContent=this.value);" />
+              </div>
+              <button type="button" class="btn btn-navy" onclick="printParentInviteCards()">🖨️ طباعة قصاصات الأولياء (${rows.length})</button>
+            </div>
+
+            <div class="slips-grid">
+              ${rows.map((r, idx) => {
+                const st = r.student;
+                const directStudentUrl = buildStudentDirectPortalUrl(activePortalUrl, st.pin);
+                return `
+                  <div class="slip-card" style="border:1.5px dashed #0f2c4c;">
+                    <div class="slip-bar" style="background:linear-gradient(180deg,#0f2c4c,#0e6b4e);"></div>
+                    <div class="slip-body">
+                      <div class="slip-hdr">${esc(yr.school)} | ${esc(yr.name)}</div>
+                      <div class="slip-sub">بطاقة ولوج ولي التلميذ إلى فضاء «الإتقان» الرقمي</div>
+                      <div style="padding:7px 10px;background:#f0fdf4;border-bottom:1px solid #cbd5e1;color:#065f46;font-size:10.5px;font-weight:700;line-height:1.55;">
+                        السلام عليكم ورحمة الله وبركاته،<br>
+                        <span class="slip-welcome-txt">${esc(welcomeBannerText)}</span>
+                      </div>
+                      <div class="slip-meta">
+                        <span>التلميذ(ة): <strong>${esc(st.name)}</strong></span>
+                        <span>القسم: <strong>${esc(cls.name)}</strong> (رقم ${idx + 1})</span>
+                      </div>
+                      <div style="padding:7px 10px;background:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;">
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;">
+                          <div style="display:flex;flex-direction:column;gap:2px;">
+                            <span style="font-weight:700;color:#334155;">🌐 رابط الدخول:</span>
+                            <span class="slip-portal-url-txt" style="font-family:monospace;font-size:9.5px;font-weight:800;color:#0f2c4c;direction:ltr;text-align:left;word-break:break-all;">${esc(activePortalUrl)}</span>
+                          </div>
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fffbeb;border:1px solid #f59e0b;border-radius:7px;padding:4px 8px;">
+                            <span style="font-weight:800;color:#92400e;">🔑 الرمز (PIN):</span>
+                            <span style="font-family:monospace;font-size:13px;font-weight:800;color:#b91c1c;direction:ltr;letter-spacing:1px;">${esc(st.pin)}</span>
+                          </div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;">
+                          <div class="slip-qr-slot" data-pin="${esc(st.pin)}">${generateQrImgHtml(directStudentUrl, 74)}</div>
+                          <span style="font-size:8.5px;font-weight:800;color:#0f2c4c;">امسح للولوج السريع</span>
+                        </div>
+                      </div>
+                      <div class="slip-sign">
+                        <span>أستاذ المادة: ${esc(yr.teacher)}</span>
+                        <span>يُحفظ هذا الرمز للولوج طيلة السنة</span>
+                      </div>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الرقم</th>
+                    <th class="right">اللقب والاسم</th>
+                    <th>المعدل</th>
+                    <th>الرمز السري (PIN)</th>
+                    <th class="right">ملاحظة / رسالة تحفيزية أو طارئة</th>
+                    <th>إجراءات الولي</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map((r, idx) => {
+                    const st = r.student;
+                    const t = st.terms[currentTerm] || {};
+                    const noteVal = t.parentNote || '';
+                    const isUrg = !!t.isUrgent;
+                    const isMotiv = !!noteVal && !isUrg;
+                    return `
+                      <tr style="${isUrg ? 'background:rgba(220,38,38,0.06);' : (isMotiv ? 'background:rgba(16,185,129,0.06);' : '')}">
+                        <td>${idx + 1}</td>
+                        <td class="right">
+                          <strong>${esc(st.name)}</strong>
+                          ${isUrg ? `<span class="badge b-red" style="margin-right:5px;">🚨 طارئ</span>` : ''}
+                          ${isMotiv ? `<span class="badge b-green" style="margin-right:5px;">🌟 تحفيزية</span>` : ''}
+                        </td>
+                        <td><span class="badge ${r.badge}">${r.avg !== null ? r.avg.toFixed(2) : '—'}</span></td>
+                        <td><span class="room-chip">${esc(st.pin)}</span></td>
+                        <td class="right" style="min-width:230px;">
+                          <div style="display:flex;gap:5px;align-items:center;">
+                            <input class="input" style="font-size:12px;padding:5px 8px;${isUrg ? 'border-color:#dc2626;background:#fef2f2;color:#991b1b;' : (isMotiv ? 'border-color:#10b981;background:#ecfdf5;color:#065f46;' : '')}" placeholder="🌟 رسالة تحفيزية أو ملاحظة..." value="${esc(noteVal)}" onchange="saveParentNote('${cls.id}', ${st.id}, this.value)" />
+                            <button class="btn btn-sm btn-gold" title="اختيار رسالة تحفيزية أو طارئة جاهزة" onclick="openParentMsgModal('${cls.id}', ${st.id})">✉️</button>
+                            <button class="btn btn-sm ${isUrg ? 'btn-danger' : ''}" title="تفعيل/إلغاء حالة الطوارئ" onclick="toggleUrgentNote('${cls.id}', ${st.id})">🚨</button>
+                          </div>
+                        </td>
+                        <td>
+                          <div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap;">
+                            <button class="btn btn-sm btn-navy" onclick="previewAsParent('${cls.id}', ${st.id})">👁️ معاينة كولي</button>
+                            <button class="btn btn-sm" onclick="copyParentPinOnly('${cls.id}', ${st.id})">🔑 الرمز</button>
+                            <button class="btn btn-sm btn-em" onclick="copyParentInvite('${cls.id}', ${st.id})">🔗 دعوة</button>
+                          </div>
+                        </td>
+                      </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // ==================== TAB 1: DASHBOARD ====================
+    function renderDashboard(el) {
+      const yr = getActiveYear();
+      const classes = getClasses();
+      const statsList = classes.map(c => ({ cls: c, ...getClassStats(c, currentTerm) }));
+      const totalSt = statsList.reduce((s, x) => s + x.count, 0);
+      const allEv = statsList.flatMap(x => x.rows.filter(r => r.avg !== null));
+      const genAvg = allEv.length ? (allEv.reduce((s, r) => s + r.avg, 0) / allEv.length).toFixed(2) : '—';
+      const passPct = allEv.length ? ((allEv.filter(r => r.avg >= 10).length / allEv.length) * 100).toFixed(1) + '%' : '—';
+
+      el.innerHTML = `
+        <div class="hero-card">
+          <div class="hero-info">
+            <button class="logo-trigger" onclick="openLogoModal()">
+              <img src="${getLogoSrc()}" class="itqan-logo hero-logo" alt="شعار الإتقان" />
+            </button>
+            <div>
+              <span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(201,162,75,0.22);color:var(--gold-light);border:1px solid rgba(201,162,75,0.45);">
+                السنة الدراسية ${esc(yr.name)}
+              </span>
+              <h1 style="font-size:21px;font-weight:800;margin-top:5px;">
+                <span class="font-brand" style="font-size:28px;color:var(--gold-light);">الإتقان</span> — برنامج الحاسوب والهاتف المزامن
+              </h1>
+              <p style="font-size:12px;color:#cbd5e1;margin-top:3px;">الأستاذ: ${esc(yr.teacher)} | مادة ${esc(yr.subject)} | ${esc(yr.school)}</p>
+            </div>
+          </div>
+          <div class="pill-bar no-print" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.2);">
+            ${TERMS.map(t => `<button class="pill" style="${currentTerm===t.id?'background:var(--gold);color:var(--navy-dark);':'color:#fff;'}" onclick="selectTerm('${t.id}')">${t.name}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="sync-banner no-print">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;">
+            <strong>💻⇄📱 مزامنة الحاسوب والهاتف:</strong>
+            <span class="room-chip">${esc(roomId)}</span>
+            <span style="color:var(--muted);font-size:11.5px;">${esc(lastSyncText)}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-em" onclick="forceSyncNow('pull')">🔄 مزامنة الآن</button>
+            <button class="btn btn-sm btn-navy" onclick="openInstallGuideModal()">📲 تثبيت على الحاسوب والهاتف</button>
+            <button class="btn btn-sm" onclick="copyPhoneSyncLink()">🔗 نسخ رابط الهاتف</button>
+            <button class="btn btn-sm" onclick="openSyncModal()">⚙️ حالة الربط</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="kpi">
+            <div class="kpi-lbl">إجمالي التلاميذ</div>
+            <div class="kpi-num">${totalSt}</div>
+            <div class="kpi-sub">موزعين على ${classes.length} أفواج</div>
+          </div>
+          <div class="kpi em">
+            <div class="kpi-lbl">المعدل العام (${TERMS.find(t=>t.id===currentTerm).name})</div>
+            <div class="kpi-num">${genAvg}</div>
+            <div class="kpi-sub">من 20</div>
+          </div>
+          <div class="kpi gd">
+            <div class="kpi-lbl">نسبة النجاح</div>
+            <div class="kpi-num">${passPct}</div>
+            <div class="kpi-sub">${allEv.filter(r=>r.avg>=10).length} ناجح من ${allEv.length}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">أعلى معدل</div>
+            <div class="kpi-num">${allEv.length ? Math.max(...allEv.map(r=>r.avg)).toFixed(2) : '—'}</div>
+            <div class="kpi-sub">أدنى معدل: ${allEv.length ? Math.min(...allEv.map(r=>r.avg)).toFixed(2) : '—'}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <h3 style="font-size:16px;font-weight:800;">ملخص الأفواج — ${TERMS.find(t=>t.id===currentTerm).name}</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;" class="no-print">
+              <button class="btn btn-sm btn-em" onclick="openRaqmanaModal()">📥 استيراد وملء ملف الرقمنة</button>
+              <button class="btn btn-sm btn-em" onclick="copyPhoneSyncLink()">🔗 نسخ رابط الهاتف</button>
+              <button class="btn btn-sm" onclick="openSyncModal()">⚙️ تغيير رمز الربط</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الفوج</th>
+                  <th>العدد</th>
+                  <th>المعدل العام</th>
+                  <th>نسبة النجاح</th>
+                  <th>أعلى نقطة</th>
+                  <th>أدنى نقطة</th>
+                  <th class="no-print">وصول سريع</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${statsList.map(s => `
+                  <tr>
+                    <td><strong>${esc(s.cls.name)}</strong></td>
+                    <td>${s.count}</td>
+                    <td><strong>${s.avg !== null ? s.avg.toFixed(2) : '—'}</strong></td>
+                    <td><span class="badge ${s.passRate>=50?'b-green':'b-red'}">${s.passRate !== null ? s.passRate + '%' : '—'}</span></td>
+                    <td>${s.max !== null ? s.max.toFixed(2) : '—'}</td>
+                    <td>${s.min !== null ? s.min.toFixed(2) : '—'}</td>
+                    <td class="no-print">
+                      <div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap;">
+                        <button class="btn btn-sm" onclick="currentClassId='${s.cls.id}';switchTab('eval')">📋 تقويم</button>
+                        <button class="btn btn-sm btn-em" onclick="currentClassId='${s.cls.id}';switchTab('grades')">📝 نقاط</button>
+                        <button class="btn btn-sm btn-gold" onclick="currentClassId='${s.cls.id}';switchTab('slips')">🖨️ قصاصات</button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    window.setParentAccessMode = function(mode) {
+      store.parentAccessMode = mode;
+      persistStore();
+      renderAll();
+      if (mode === 'messages_only') showToast('💬 تم تفعيل وضع الرسائل فقط (إخفاء العلامات مؤقتاً)');
+      else if (mode === 'disabled') showToast('🔒 تم تعطيل دخول الأولياء مؤقتاً');
+      else showToast('✅ تم تفعيل العرض الكامل (العلامات والرسائل)');
+    };
+
+    // ==================== TAB 7: STATISTICS ====================
+    function renderStats(el) {
+      const classes = getClasses();
+      const targetClasses = statsClassFilter === 'all' ? classes : classes.filter(c => c.id === statsClassFilter);
+      const statsList = targetClasses.map(c => ({ cls: c, ...getClassStats(c, currentTerm) }));
+      const cats = [
+        { name: 'امتياز', range: '18 فما فوق', badge: 'b-green', color: '#047857' },
+        { name: 'تهنئة', range: '16 — 17.99', badge: 'b-green', color: '#16a34a' },
+        { name: 'تشجيع', range: '14 — 15.99', badge: 'b-blue', color: '#0284c7' },
+        { name: 'لوحة شرف', range: '12 — 13.99', badge: 'b-blue', color: '#2563eb' },
+        { name: 'مقبول', range: '10 — 11.99', badge: 'b-amber', color: '#d97706' },
+        { name: 'دون المتوسط', range: '08 — 09.99', badge: 'b-amber', color: '#ea580c' },
+        { name: 'ضعيف', range: 'أقل من 08', badge: 'b-red', color: '#dc2626' }
+      ];
+      const totalEv = statsList.reduce((s, x) => s + x.evalCount, 0);
+
+      const studentsByCat = {};
+      cats.forEach(c => { studentsByCat[c.name] = []; });
+      statsList.forEach(s => {
+        s.rows.forEach(r => {
+          if (r.avg !== null && studentsByCat[r.remark]) {
+            studentsByCat[r.remark].push({ clsName: s.cls.name, name: r.student.name, avg: r.avg });
+          }
+        });
+      });
+      Object.values(studentsByCat).forEach(arr => arr.sort((a, b) => b.avg - a.avg));
+
+      el.innerHTML = `
+        <div class="toolbar no-print">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div class="pill-bar">
+              <button class="pill ${statsClassFilter==='all'?'active':''}" onclick="statsClassFilter='all';renderAll();">جميع الأفواج</button>
+              ${classes.map(c => `<button class="pill ${statsClassFilter===c.id?'active':''}" onclick="statsClassFilter='${c.id}';renderAll();">فوج ${esc(c.name)}</button>`).join('')}
+            </div>
+            <div class="pill-bar">
+              ${TERMS.map(t => `<button class="pill ${currentTerm===t.id?'active-em':''}" onclick="selectTerm('${t.id}')">${t.name}</button>`).join('')}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-em btn-sm" onclick="exportToExcel()">📊 تصدير Excel</button>
+            <button class="btn btn-navy btn-sm" onclick="printCurrentWorkspace()">🖨️ طباعة الإحصائيات</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size:15px;font-weight:800;margin-bottom:14px;">نسب النجاح ومعدلات الأفواج</h3>
+            ${statsList.map(s => `
+              <div class="bar-row">
+                <div class="bar-lbl">${esc(s.cls.name)} (${s.avg ?? '—'})</div>
+                <div class="bar-track"><div class="bar-fill" style="width:${s.passRate||0}%;background:${(s.passRate||0)>=50?'var(--emerald)':'#dc2626'};"></div></div>
+                <div class="bar-val">${s.passRate !== null ? s.passRate + '%' : '—'}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:15px;font-weight:800;margin-bottom:14px;">توزيع التقديرات البيداغوجية</h3>
+            ${cats.map(cat => {
+              const cnt = studentsByCat[cat.name].length;
+              const pct = totalEv ? ((cnt / totalEv) * 100).toFixed(1) : 0;
+              return `
+                <div class="bar-row">
+                  <div class="bar-lbl">${cat.name}</div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${cat.color};"></div></div>
+                  <div class="bar-val">${cnt} (${pct}%)</div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:12px;">📋 قوائم التلاميذ المفصّلة حسب كل تقدير (${TERMS.find(t=>t.id===currentTerm).name})</h3>
+          <div class="grid-2">
+            ${cats.map(cat => {
+              const list = studentsByCat[cat.name];
+              return `
+                <div style="border:1px solid var(--border-soft);border-top:4px solid ${cat.color};border-radius:12px;padding:12px;background:var(--card-alt);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border-soft);">
+                    <div>
+                      <strong style="font-size:14px;color:${cat.color};">${cat.name}</strong>
+                      <span style="font-size:11px;color:var(--muted);margin-right:6px;">(${cat.range})</span>
+                    </div>
+                    <span class="badge ${cat.badge}">${list.length} تلميذ</span>
+                  </div>
+                  ${list.length === 0
+                    ? `<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0;">لا يوجد تلاميذ في هذه الفئة</div>`
+                    : `<div style="display:flex;flex-direction:column;gap:4px;max-height:230px;overflow-y:auto;">
+                        ${list.map((st, idx) => `
+                          <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;background:var(--card);border-radius:7px;font-size:12px;">
+                            <span><strong>${idx + 1}.</strong> ${esc(st.name)} <span style="font-size:10.5px;color:var(--muted);">(${esc(st.clsName)})</span></span>
+                            <strong style="color:${cat.color};">${st.avg.toFixed(2)}</strong>
+                          </div>
+                        `).join('')}
+                      </div>`
+                  }
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== TAB 8: ANNUAL AVERAGES ====================
+    function renderAnnual(el) {
+      const cls = getSelectedClass();
+      if (!cls) { el.innerHTML = `<div class="card">لا توجد أفواج.</div>`; return; }
+      const classes = getClasses();
+
+      el.innerHTML = `
+        <div class="toolbar no-print">
+          <div class="pill-bar">
+            ${classes.map(c => `<button class="pill ${currentClassId===c.id?'active':''}" onclick="selectClass('${c.id}')">${esc(c.name)}</button>`).join('')}
+          </div>
+          <span style="font-size:12px;color:var(--muted);font-weight:700;">المعدل السنوي العام وقرار الانتقال</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الرقم</th>
+                <th class="right">اللقب والاسم</th>
+                <th>الفصل الأول</th>
+                <th>الفصل الثاني</th>
+                <th>الفصل الثالث</th>
+                <th>المعدل السنوي</th>
+                <th>القرار</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${cls.students.map((st, idx) => {
+                const a1 = calcTerm(st.terms.t1).avg;
+                const a2 = calcTerm(st.terms.t2).avg;
+                const a3 = calcTerm(st.terms.t3).avg;
+                const valid = [a1, a2, a3].filter(v => v !== null);
+                const ann = valid.length ? +(valid.reduce((s, v) => s + v, 0) / valid.length).toFixed(2) : null;
+                const dec = ann === null ? '—' : (ann >= 10 ? 'ينتقل إلى المستوى الأعلى' : 'يستوجب المرافقة / استدراك');
+                return `
+                  <tr>
+                    <td>${idx + 1}</td>
+                    <td class="right"><strong>${esc(st.name)}</strong></td>
+                    <td>${a1 !== null ? a1.toFixed(2) : '—'}</td>
+                    <td>${a2 !== null ? a2.toFixed(2) : '—'}</td>
+                    <td>${a3 !== null ? a3.toFixed(2) : '—'}</td>
+                    <td><strong>${ann !== null ? ann.toFixed(2) : '—'}</strong></td>
+                    <td><span class="badge ${ann===null?'b-gray':(ann>=10?'b-green':'b-red')}">${dec}</span></td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // ==================== TAB 9: MANAGE YEARS, CLASSES & BULK ACTIONS ====================
+    function renderManage(el) {
+      const yr = getActiveYear();
+      const years = Object.values(store.years);
+      const classes = getClasses();
+      const activeProf = getActiveProfile();
+
+      el.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:16px;font-weight:800;">👨‍🏫 إدارة الأساتذة والمواد الدراسية (${profiles.length})</h3>
+              <p style="font-size:12px;color:var(--muted);">أضف أساتذة ومواد أخرى؛ لكل أستاذ ومادة أفواجه ونقاطه وكلمة مروره ورمز مزامنته المستقل.</p>
+            </div>
+            <button type="button" class="btn btn-em btn-sm" onclick="openAddProfileModal()">➕ إضافة أستاذ / مادة جديدة</button>
+          </div>
+          <div class="grid-3">
+            ${profiles.map(p => `
+              <div class="st-card" style="${p.id === activeProf.id ? 'border:2px solid var(--emerald);background:var(--card-alt);' : ''}">
+                <div class="st-card-top">
+                  <div>
+                    <strong>${esc(p.teacher)}</strong>
+                    <div style="font-size:11.5px;color:var(--emerald);font-weight:700;">مادة: ${esc(p.subject)}</div>
+                  </div>
+                  ${p.id === activeProf.id ? `<span class="badge b-green">نشط حالياً</span>` : `<button type="button" class="btn btn-sm btn-navy" onclick="switchTeacherProfile('${p.id}')">تفعيل</button>`}
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);">
+                  <span>رمز المزامنة: <span class="room-chip" style="font-size:10.5px;">${esc(p.roomId)}</span></span>
+                  ${profiles.length > 1 ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteTeacherProfile('${p.id}')">🗑️</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <h3 style="font-size:16px;font-weight:800;">إدارة السنوات الدراسية والمعلومات العامة</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select class="select" style="width:155px;" onchange="switchYear(this.value)">
+                ${years.map(y => `<option value="${y.id}" ${y.id===yr.id?'selected':''}>${esc(y.name)}</option>`).join('')}
+              </select>
+              <button class="btn btn-em btn-sm" onclick="openAddYearModal()">➕ سنة جديدة</button>
+              <button class="btn btn-gold btn-sm" onclick="openChangePasswordModal()">🔒 كلمة المرور</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label style="font-size:12px;font-weight:700;color:var(--muted);">السنة الدراسية</label>
+              <input class="input" value="${esc(yr.name)}" onchange="updateYearMeta('name',this.value)" />
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:700;color:var(--muted);">اسم الأستاذ</label>
+              <input class="input" value="${esc(yr.teacher)}" onchange="updateYearMeta('teacher',this.value)" />
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:700;color:var(--muted);">المادة</label>
+              <input class="input" value="${esc(yr.subject)}" onchange="updateYearMeta('subject',this.value)" />
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:700;color:var(--muted);">اسم المؤسسة</label>
+              <input class="input" value="${esc(yr.school)}" onchange="updateYearMeta('school',this.value)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <h3 style="font-size:16px;font-weight:800;">إدارة الأفواج والتلاميذ (${classes.length} أفواج)</h3>
+            <button class="btn btn-navy btn-sm" onclick="openAddClassModal()">➕ إضافة فوج جديد</button>
+          </div>
+          <div class="grid-3">
+            ${classes.map(c => `
+              <div class="st-card">
+                <div class="st-card-top">
+                  <strong>فوج ${esc(c.name)}</strong>
+                  <span class="badge b-blue">${c.students.length} تلميذ</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-sm btn-em" onclick="currentClassId='${c.id}';openAddStudentModal()">➕ تلميذ</button>
+                  <button class="btn btn-sm btn-navy" onclick="openManageStudentsModal('${c.id}')">👥 التلاميذ / حذف جماعي</button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteClass('${c.id}')">🗑️ حذف الفوج</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.updateYearMeta = function(field, val) {
+      const v = val.trim();
+      if (!v) return;
+      getActiveYear()[field] = v;
+      const prof = getActiveProfile();
+      if (field === 'teacher' || field === 'subject' || field === 'school') {
+        prof[field] = v;
+        saveProfilesRegistry();
+      }
+      persistStore();
+      renderAll();
+      showToast('تم تحديث المعلومات بنجاح');
+    };
+
+    window.openAddProfileModal = function() {
+      const defaultSlug = 'itqan-prof-' + Math.floor(1000 + Math.random() * 9000);
+      openModal('➕ إضافة أستاذ ومادة جديدة',
+        `<div style="display:flex;flex-direction:column;gap:9px;">
+          <div>
+            <label style="font-size:12px;font-weight:700;">اسم الأستاذ(ة):</label>
+            <input id="inp-prof-teacher" class="input" placeholder="مثال: محمد بن علي" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;">المادة الدراسية:</label>
+            <input id="inp-prof-subject" class="input" placeholder="مثال: الرياضيات / العلوم الطبيعية / الفرنسية..." />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;">كلمة مرور دخول الأستاذ:</label>
+            <input id="inp-prof-pass" class="input" value="2026" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;">رمز المزامنة السحابية الخاص به:</label>
+            <input id="inp-prof-room" class="input" style="direction:ltr;text-align:left;" value="${defaultSlug}" />
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="inp-prof-copy-students" checked />
+            <span>نسخ نفس الأفواج وقوائم التلاميذ الحالية بنقاط فارغة (لتسهيل العمل)</span>
+          </label>
+        </div>`,
+        `<button type="button" class="btn" onclick="closeModal()">إلغاء</button>
+         <button type="button" class="btn btn-em" onclick="confirmAddProfile()">إنشاء وتفعيل</button>`
+      );
+    };
+
+    window.confirmAddProfile = function() {
+      const teacherInput = document.getElementById('inp-prof-teacher');
+      const subjectInput = document.getElementById('inp-prof-subject');
+      const passInput = document.getElementById('inp-prof-pass');
+      const roomInput = document.getElementById('inp-prof-room');
+      const copyChk = document.getElementById('inp-prof-copy-students');
+
+      const teacher = (teacherInput ? teacherInput.value : '').trim();
+      const subject = (subjectInput ? subjectInput.value : '').trim();
+      const password = (passInput ? passInput.value : '').trim() || '2026';
+      const newRoom = (roomInput ? roomInput.value : '').trim() || ('itqan-' + Date.now());
+      const copyStudents = copyChk ? copyChk.checked : true;
+
+      if (!teacher || !subject) {
+        showToast('⚠️ يرجى إدخال اسم الأستاذ والمادة الدراسية');
+        return;
+      }
+
+      const curYr = getActiveYear();
+      const profId = 'prof_' + Date.now();
+      const storageKey = 'itqan_store_' + profId;
+      const newProf = {
+        id: profId,
+        teacher,
+        subject,
+        school: curYr.school || 'متوسطة دبّز محمد الشريف – العوانة',
+        roomId: newRoom,
+        password,
+        storageKey
+      };
+
+      const newStore = createBlankProfileStore(newProf);
+      const targetYearId = newStore.activeYearId;
+      if (copyStudents && Array.isArray(curYr.classes)) {
+        newStore.years[targetYearId].classes = curYr.classes.map((c, cIdx) => {
+          const code = c.code || c.name.replace(/م/g, 'M').toUpperCase() || `C${cIdx + 1}`;
+          return {
+            id: 'c_' + Date.now() + '_' + cIdx,
+            name: c.name,
+            code,
+            students: (c.students || []).map(s => mkStudent(s.id, s.name, [0,0,0,0,0], null, null, false, s.pin || generatePinForStudent(code, s.id)))
+          };
+        });
+      }
+
+      profiles.push(newProf);
+      activeProfileId = profId;
+      saveProfilesRegistry();
+      store = newStore;
+      ensureAllStudentPins();
+      currentClassId = '';
+      roomId = newRoom;
+      try { localStorage.setItem(storageKey, JSON.stringify(store)); } catch (e) {}
+      closeModal();
+      currentTab = 'dashboard';
+      renderAll();
+      if (db && currentUser) {
+        subscribeToRoom(roomId).catch(() => {});
+      }
+      showToast(`✅ تمت إضافة الأستاذ ${teacher} (${subject}) وتفعيله بنجاح`);
+    };
+
+    window.deleteTeacherProfile = async function(profId) {
+      if (profiles.length <= 1) return;
+      const idx = profiles.findIndex(p => p.id === profId);
+      if (idx === -1) return;
+      const removed = profiles[idx];
+      try { localStorage.removeItem(removed.storageKey); } catch (e) {}
+      profiles.splice(idx, 1);
+      if (activeProfileId === profId) {
+        activeProfileId = profiles[0].id;
+        store = loadLocalStore();
+        currentClassId = '';
+        roomId = profiles[0].roomId || DEFAULT_ROOM_ID;
+      }
+      saveProfilesRegistry();
+      renderAll();
+      if (db && currentUser) await subscribeToRoom(roomId);
+      showToast('تم حذف ملف الأستاذ والمادة');
+    };
+
+    window.openChangePasswordModal = function() {
+      openModal('🔒 تغيير كلمة مرور الأستاذ',
+        `<input id="inp-new-pass" class="input" placeholder="أدخل كلمة المرور الجديدة..." />`,
+        `<button class="btn" onclick="closeModal()">إلغاء</button>
+         <button class="btn btn-navy" onclick="saveNewPassword()">حفظ</button>`
+      );
+    };
+
+    window.saveNewPassword = function() {
+      const p = document.getElementById('inp-new-pass').value.trim();
+      if (!p) return;
+      const prof = getActiveProfile();
+      prof.password = p;
+      saveProfilesRegistry();
+      localStorage.setItem(PASS_KEY, p);
+      closeModal();
+      showToast('تم تحديث كلمة المرور بنجاح');
+    };
+
+    window.openAddYearModal = function() {
+      openModal('إضافة سنة دراسية جديدة',
+        `<input id="inp-yr-name" class="input" value="2027 / 2028" />`,
+        `<button class="btn" onclick="closeModal()">إلغاء</button>
+         <button class="btn btn-em" onclick="confirmAddYear()">إنشاء</button>`
+      );
+    };
+
+    window.confirmAddYear = function() {
+      const name = document.getElementById('inp-yr-name').value.trim();
+      if (!name) return;
+      const cur = getActiveYear();
+      const id = 'y_' + Date.now();
+      store.years[id] = { id, name, teacher: cur.teacher, subject: cur.subject, school: cur.school, classes: [] };
+      store.activeYearId = id;
+      currentClassId = '';
+      persistStore();
+      closeModal();
+      renderAll();
+      showToast('تم إنشاء السنة الدراسية ' + name);
+    };
+
+    window.openAddClassModal = function() {
+      openModal('إضافة فوج جديد',
+        `<input id="inp-cls-name" class="input" placeholder="مثال: 2م1" />`,
+        `<button class="btn" onclick="closeModal()">إلغاء</button>
+         <button class="btn btn-em" onclick="confirmAddClass()">إضافة</button>`
+      );
+    };
+
+    window.confirmAddClass = function() {
+      const name = document.getElementById('inp-cls-name').value.trim();
+      if (!name) return;
+      const id = 'c_' + Date.now();
+      const code = name.replace(/م/g, 'M').toUpperCase();
+      getActiveYear().classes.push({ id, name, code, students: [] });
+      currentClassId = id;
+      persistStore();
+      closeModal();
+      renderAll();
+      showToast('تمت إضافة الفوج ' + name);
+    };
+
+    window.deleteClass = function(clsId) {
+      const yr = getActiveYear();
+      yr.classes = yr.classes.filter(c => c.id !== clsId);
+      if (currentClassId === clsId) currentClassId = '';
+      persistStore();
+      renderAll();
+      showToast('تم حذف الفوج');
+    };
+
+    window.openAddStudentModal = function() {
+      const cls = getSelectedClass();
+      if (!cls) return;
+      openModal(`إضافة تلميذ إلى فوج ${cls.name}`,
+        `<input id="inp-st-name" class="input" placeholder="اللقب والاسم..." />`,
+        `<button class="btn" onclick="closeModal()">إلغاء</button>
+         <button class="btn btn-em" onclick="confirmAddStudent()">إضافة</button>`
+      );
+    };
+
+    window.confirmAddStudent = function() {
+      const name = document.getElementById('inp-st-name').value.trim();
+      const cls = getSelectedClass();
+      if (!name || !cls) return;
+      const nextId = cls.students.reduce((m, s) => Math.max(m, s.id), 0) + 1;
+      cls.students.push(mkStudent(nextId, name, [0,0,0,0,0], null, null, false, generatePinForStudent(cls.code, nextId)));
+      persistStore();
+      closeModal();
+      renderAll();
+      showToast('تمت إضافة التلميذ ' + name);
+    };
+
+    window.openManageStudentsModal = function(clsId) {
+      const cls = getClasses().find(c => c.id === clsId);
+      if (!cls) return;
+      openModal(`👥 تلاميذ فوج ${cls.name} (${cls.students.length} تلميذ)`,
+        `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg);border-radius:10px;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="bulk-select-all" onchange="document.querySelectorAll('.bulk-st-chk').forEach(x=>x.checked=this.checked);updateBulkSelectedCount();" />
+            <span>تحديد الكل</span>
+          </label>
+          <span id="bulk-selected-count" style="font-size:12px;font-weight:700;color:var(--muted);">المحدد: 0</span>
+        </div>
+        <div style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+          ${cls.students.map((st, idx) => `
+            <label style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--card-alt);border:1px solid var(--border-soft);border-radius:9px;cursor:pointer;">
+              <input type="checkbox" class="bulk-st-chk" value="${st.id}" onchange="updateBulkSelectedCount()" />
+              <span>${idx + 1}. <strong>${esc(st.name)}</strong></span>
+            </label>
+          `).join('')}
+        </div>`,
+        `<button class="btn" onclick="closeModal()">إغلاق</button>
+         <button id="bulk-delete-btn" class="btn btn-danger" disabled onclick="executeBulkDeleteStudents('${clsId}')">🗑️ حذف المحددين (0)</button>`
+      );
+    };
+
+    window.updateBulkSelectedCount = function() {
+      const cnt = document.querySelectorAll('.bulk-st-chk:checked').length;
+      const lbl = document.getElementById('bulk-selected-count');
+      if (lbl) lbl.textContent = `المحدد: ${cnt}`;
+      const btn = document.getElementById('bulk-delete-btn');
+      if (btn) { btn.disabled = cnt === 0; btn.textContent = `🗑️ حذف المحددين (${cnt})`; }
+    };
+
+    window.executeBulkDeleteStudents = function(clsId) {
+      const cls = getClasses().find(c => c.id === clsId);
+      const ids = new Set(Array.from(document.querySelectorAll('.bulk-st-chk:checked')).map(c => Number(c.value)));
+      if (!cls || !ids.size) return;
+      cls.students = cls.students.filter(s => !ids.has(s.id));
+      persistStore();
+      closeModal();
+      renderAll();
+      showToast(`تم حذف ${ids.size} تلميذ(ة)`);
+    };
+
+    // ==================== MODALS: EXPORT, VOICE, SYNC, LOGO ====================
+    let raqmanaWorkbook = null;
+    let raqmanaFileName = '';
+    let raqmanaSheetsMeta = [];
+
+    function normalizeArabicName(str) {
+      return String(str || '')
+        .replace(/[\u064B-\u065F\u0670]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/ؤ/g, 'و')
+        .replace(/ئ/g, 'ي')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function detectRaqmanaColumns(ws) {
+      const range = XLSX.utils.decode_range(ws['!ref'] || 'A1:Z60');
+      let headerRow = -1;
+      let colLastName = -1, colFirstName = -1, colFullName = -1;
+      let colEval = -1, colTest = -1, colExam = -1, colRemark = -1;
+
+      for (let r = range.s.r; r <= Math.min(range.e.r, 20); r++) {
+        let foundAny = false;
+        for (let c = range.s.c; c <= range.e.c; c++) {
+          const cell = ws[XLSX.utils.encode_cell({ r, c })];
+          const val = normalizeArabicName(cell ? cell.v : '');
+          if (!val) continue;
+          if (/اللقب/.test(val) && !/والاسم|الاسم/.test(val)) { colLastName = c; foundAny = true; }
+          else if (/الاسم/.test(val) && !/اللقب/.test(val)) { colFirstName = c; foundAny = true; }
+          else if (/اللقب والاسم|الاسم واللقب|التلميذ/.test(val)) { colFullName = c; foundAny = true; }
+          else if (/التقويم|المراقبه/.test(val)) { colEval = c; foundAny = true; }
+          else if (/الفرض/.test(val)) { colTest = c; foundAny = true; }
+          else if (/الاختبار|الامتحان/.test(val)) { colExam = c; foundAny = true; }
+          else if (/الملاحظه|التقدير/.test(val)) { colRemark = c; foundAny = true; }
+        }
+        if (foundAny && (colLastName !== -1 || colFullName !== -1) && (colEval !== -1 || colTest !== -1 || colExam !== -1)) {
+          headerRow = r;
+          break;
+        }
+      }
+      return { headerRow, colLastName, colFirstName, colFullName, colEval, colTest, colExam, colRemark, range };
+    }
+
+    window.openRaqmanaModal = function() {
+      raqmanaWorkbook = null;
+      raqmanaSheetsMeta = [];
+      const classes = getClasses();
+      const termName = TERMS.find(t => t.id === currentTerm).name;
+      openModal('📥 استيراد وملء ملف الرقمنة مباشرة',
+        `<div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="padding:10px 12px;background:var(--bg);border-radius:10px;border:1px solid var(--border-soft);font-size:12px;line-height:1.6;">
+            <strong>آلية العمل:</strong> ارفع ملف Excel الخاص بمنصة الرقمنة (<code>.xlsx</code> أو <code>.xls</code>)، وسيقوم البرنامج بمطابقة أسماء التلاميذ وتعبئة أعمدة <strong>التقويم المستمر، الفرض، والاختبار</strong> (${termName}) مع الحفاظ التام على بنية الملف الأصلي وأرقام التعريف.
+          </div>
+          <label class="btn btn-navy" style="cursor:pointer;padding:10px;">
+            📂 اختيار ملف الرقمنة (.xlsx / .xls)
+            <input type="file" accept=".xlsx,.xls" style="display:none" onchange="handleRaqmanaFileUpload(event)" />
+          </label>
+          <div id="raqmana-analysis" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="raqmana-import-students" />
+            <span>استيراد أسماء التلاميذ غير الموجودين من ملف الرقمنة إلى البرنامج أيضاً</span>
+          </label>
+        </div>`,
+        `<button class="btn" onclick="closeModal()">إغلاق</button>
+         <button id="raqmana-export-btn" class="btn btn-em" disabled style="opacity:0.5;" onclick="fillAndDownloadRaqmana()">⚡ ملء وتحميل ملف الرقمنة الجاهز</button>`
+      );
+    };
+
+    window.handleRaqmanaFileUpload = function(ev) {
+      const file = ev.target.files[0];
+      const box = document.getElementById('raqmana-analysis');
+      if (!file || !box) return;
+      if (typeof XLSX === 'undefined') {
+        box.innerHTML = `<div style="color:#dc2626;font-size:12px;font-weight:700;">مكتبة Excel قيد التحميل، أعد المحاولة بعد ثوانٍ.</div>`;
+        return;
+      }
+      raqmanaFileName = file.name;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          raqmanaWorkbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellStyles: true });
+          const classes = getClasses();
+          raqmanaSheetsMeta = raqmanaWorkbook.SheetNames.map((shName, sIdx) => {
+            const ws = raqmanaWorkbook.Sheets[shName];
+            const cols = detectRaqmanaColumns(ws);
+            const normSh = normalizeArabicName(shName);
+            const matchedCls = classes.find(c => normSh.includes(normalizeArabicName(c.name)) || normalizeArabicName(c.name).includes(normSh)) || classes[sIdx] || classes[0];
+            return { shName, cols, matchedClassId: matchedCls ? matchedCls.id : '' };
+          });
+
+          box.innerHTML = `
+            <div style="font-size:12.5px;font-weight:800;color:var(--emerald);">✅ تم تحليل الملف: ${esc(file.name)} (${raqmanaSheetsMeta.length} ورقة)</div>
+            ${raqmanaSheetsMeta.map((m, idx) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--card-alt);border:1px solid var(--border-soft);border-radius:9px;flex-wrap:wrap;">
+                <div style="font-size:12px;">
+                  <strong>ورقة: ${esc(m.shName)}</strong>
+                  <div style="font-size:11px;color:var(--muted);">
+                    ${m.cols.headerRow >= 0
+                      ? `الأعمدة المكتشفة: ${m.cols.colEval>=0?'التقويم ':''}${m.cols.colTest>=0?'الفرض ':''}${m.cols.colExam>=0?'الاختبار':''}`
+                      : '⚠️ لم يتم التعرف على ترويسة الجدول تلقائياً'}
+                  </div>
+                </div>
+                <select class="select" style="width:140px;font-size:12px;" onchange="raqmanaSheetsMeta[${idx}].matchedClassId=this.value">
+                  ${classes.map(c => `<option value="${c.id}" ${c.id===m.matchedClassId?'selected':''}>فوج ${esc(c.name)}</option>`).join('')}
+                </select>
+              </div>
+            `).join('')}
+          `;
+          const btn = document.getElementById('raqmana-export-btn');
+          if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+        } catch (err) {
+          box.innerHTML = `<div style="color:#dc2626;font-size:12px;font-weight:700;">❌ تعذر قراءة ملف الرقمنة، تأكد من أنه بصيغة Excel سليمة.</div>`;
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    window.fillAndDownloadRaqmana = function() {
+      if (!raqmanaWorkbook || !raqmanaSheetsMeta.length) return;
+      const shouldImportMissing = document.getElementById('raqmana-import-students')?.checked;
+      let filledCount = 0;
+      let importedCount = 0;
+
+      raqmanaSheetsMeta.forEach(meta => {
+        const ws = raqmanaWorkbook.Sheets[meta.shName];
+        const cls = getClasses().find(c => c.id === meta.matchedClassId);
+        const { headerRow, colLastName, colFirstName, colFullName, colEval, colTest, colExam, colRemark, range } = meta.cols;
+        if (!ws || !cls || headerRow < 0) return;
+
+        const studentMap = new Map();
+        cls.students.forEach(st => {
+          const norm = normalizeArabicName(st.name);
+          studentMap.set(norm, st);
+          const parts = norm.split(' ');
+          if (parts.length >= 2) {
+            studentMap.set(`${parts.slice(1).join(' ')} ${parts[0]}`, st);
+          }
+        });
+
+        for (let r = headerRow + 1; r <= range.e.r; r++) {
+          let rowName = '';
+          if (colFullName >= 0) {
+            rowName = normalizeArabicName(ws[XLSX.utils.encode_cell({ r, c: colFullName })]?.v);
+          } else {
+            const ln = colLastName >= 0 ? normalizeArabicName(ws[XLSX.utils.encode_cell({ r, c: colLastName })]?.v) : '';
+            const fn = colFirstName >= 0 ? normalizeArabicName(ws[XLSX.utils.encode_cell({ r, c: colFirstName })]?.v) : '';
+            rowName = `${ln} ${fn}`.trim();
+          }
+          if (!rowName || rowName.length < 2) continue;
+
+          let st = studentMap.get(rowName);
+          if (!st) {
+            for (const [k, candidate] of studentMap.entries()) {
+              if (k.includes(rowName) || rowName.includes(k)) { st = candidate; break; }
+            }
+          }
+
+          if (!st && shouldImportMissing) {
+            const nextId = cls.students.reduce((m, s) => Math.max(m, s.id), 0) + 1;
+            st = mkStudent(nextId, rowName, [0,0,0,0,0], null, null, false, generatePinForStudent(cls.code, nextId));
+            cls.students.push(st);
+            studentMap.set(rowName, st);
+            importedCount++;
+          }
+
+          if (st) {
+            const t = st.terms[currentTerm];
+            const calc = calcTerm(t);
+            const setNumCell = (c, val) => {
+              if (c < 0 || val === null || val === undefined || val === '') return;
+              const addr = XLSX.utils.encode_cell({ r, c });
+              ws[addr] = { t: 'n', v: Number(val) };
+            };
+            if (colEval >= 0 && calc.evalSum > 0) setNumCell(colEval, calc.evalSum);
+            if (colTest >= 0 && t.test !== null && t.test !== '') setNumCell(colTest, t.test);
+            if (colExam >= 0 && t.exam !== null && t.exam !== '') setNumCell(colExam, t.exam);
+            if (colRemark >= 0 && calc.remark && calc.remark !== '—') {
+              const rAddr = XLSX.utils.encode_cell({ r, c: colRemark });
+              ws[rAddr] = { t: 's', v: calc.remark };
+            }
+            filledCount++;
+          }
+        }
+      });
+
+      if (importedCount > 0) {
+        persistStore();
+        renderAll();
+      }
+
+      const outName = raqmanaFileName.replace(/\.(xlsx|xls)$/i, '') + '_مملوء_الإتقان.xlsx';
+      XLSX.writeFile(raqmanaWorkbook, outName);
+      closeModal();
+      showToast(`✅ تم ملء نقاط ${filledCount} تلميذ وتحميل ملف الرقمنة بنجاح`);
+    };
+
+    window.openExportModal = function() {
+      openModal('📤 تصدير وحفظ الملفات',
+        `<div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn btn-navy" onclick="exportToExcel()">📊 تصدير ملف Excel منسّق وشامل (.xls / .xlsx)</button>
+          <button class="btn btn-em" onclick="openRaqmanaModal()">📥 ملء ملف الرقمنة الرسمي (.xlsx)</button>
+          <button class="btn" onclick="exportToCSV()">📄 تصدير كشف النقاط (CSV)</button>
+          <button class="btn btn-gold" onclick="closeModal();printCurrentWorkspace();">🖨️ طباعة / حفظ PDF (A4)</button>
+        </div>`,
+        `<button class="btn" onclick="closeModal()">إغلاق</button>`
+      );
+    };
+
+    window.exportToExcel = function() {
+      const yr = getActiveYear();
+      const classes = getClasses();
+      const termName = TERMS.find(t => t.id === currentTerm).name;
+
+      // بناء ملف Excel أصلي بصيغة SpreadsheetML (XML) منسق بالكامل ويدعم تعدد الأوراق والـ RTL والحدود والألوان 100% دون الحاجة لأي مكتبة خارجية
+      const xmlEsc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const getExcelTierStyle = (avg) => {
+        if (avg === null) return 'sCell';
+        if (avg >= 16) return 'sGreen';
+        if (avg >= 12) return 'sBlue';
+        if (avg >= 10) return 'sAmber';
+        return 'sRed';
+      };
+
+      let worksheetsXml = '';
+
+      classes.forEach(cls => {
+        const stats = getClassStats(cls, currentTerm);
+        const sheetName = xmlEsc(`فوج ${cls.name}`.slice(0, 31));
+        let rowsXml = `
+          <Row ss:Height="28"><Cell ss:MergeAcross="14" ss:StyleID="sTitle1"><Data ss:Type="String">الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التربية الوطنية</Data></Cell></Row>
+          <Row ss:Height="24"><Cell ss:MergeAcross="14" ss:StyleID="sTitle2"><Data ss:Type="String">${xmlEsc(yr.school)} | السنة الدراسية: ${xmlEsc(yr.name)}</Data></Cell></Row>
+          <Row ss:Height="24"><Cell ss:MergeAcross="14" ss:StyleID="sTitle3"><Data ss:Type="String">كشف نقاط مادة ${xmlEsc(yr.subject)} — ${xmlEsc(termName)} | الفوج: ${xmlEsc(cls.name)} | الأستاذ: ${xmlEsc(yr.teacher)}</Data></Cell></Row>
+          <Row ss:Height="10"></Row>
+          <Row ss:Height="28">
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">الرقم</Data></Cell>
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">اللقب والاسم</Data></Cell>
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">الرمز السري</Data></Cell>
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">الكراس (/5)</Data></Cell>
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">الهندام (/3)</Data></Cell>
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">الانضباط (/5)</Data></Cell>
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">أ.م (/5)</Data></Cell>
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">الإبداع (/2)</Data></Cell>
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">التقويم (/20)</Data></Cell>
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">الفرض (/20)</Data></Cell>
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">المراقبة</Data></Cell>
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">الاختبار (/20)</Data></Cell>
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">المعدل الفصلي</Data></Cell>
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">الرتبة</Data></Cell>
+            <Cell ss:StyleID="sHeader"><Data ss:Type="String">الملاحظة والتقدير</Data></Cell>
+          </Row>
+        `;
+
+        stats.rows.forEach((r, idx) => {
+          const t = r.student.terms[currentTerm] || {};
+          const rowStyle = idx % 2 === 1 ? 'sCellAlt' : 'sCell';
+          const nameStyle = idx % 2 === 1 ? 'sNameAlt' : 'sName';
+          const gradeStyle = getExcelTierStyle(r.avg);
+          const numOrEmpty = (val) => (val !== null && val !== '' && !isNaN(Number(val)))
+            ? `<Data ss:Type="Number">${Number(val)}</Data>`
+            : `<Data ss:Type="String">—</Data>`;
+
+          rowsXml += `
+            <Row ss:Height="22">
+              <Cell ss:StyleID="${rowStyle}"><Data ss:Type="Number">${idx + 1}</Data></Cell>
+              <Cell ss:StyleID="${nameStyle}"><Data ss:Type="String">${xmlEsc(r.student.name)}</Data></Cell>
+              <Cell ss:StyleID="${rowStyle}"><Data ss:Type="String">${xmlEsc(r.student.pin || '')}</Data></Cell>
+              <Cell ss:StyleID="${rowStyle}"><Data ss:Type="Number">${Number(t.c1) || 0}</Data></Cell>
+              <Cell ss:StyleID="${rowStyle}"><Data ss:Type="Number">${Number(t.c2) || 0}</Data></Cell>
+              <Cell ss:StyleID="${rowStyle}"><Data ss:Type="Number">${Number(t.c3) || 0}</Data></Cell>
+              <Cell ss:StyleID="${rowStyle}"><Data ss:Type="Number">${Number(t.c4) || 0}</Data></Cell>
+              <Cell ss:StyleID="${rowStyle}"><Data ss:Type="Number">${Number(t.c5) || 0}</Data></Cell>
+              <Cell ss:StyleID="sEval"><Data ss:Type="Number">${r.evalSum}</Data></Cell>
+              <Cell ss:StyleID="${rowStyle}">${numOrEmpty(t.test)}</Cell>
+              <Cell ss:StyleID="${rowStyle}">${numOrEmpty(r.cc)}</Cell>
+              <Cell ss:StyleID="${rowStyle}">${numOrEmpty(t.exam)}</Cell>
+              <Cell ss:StyleID="${gradeStyle}">${numOrEmpty(r.avg)}</Cell>
+              <Cell ss:StyleID="${rowStyle}">${typeof r.rank === 'number' ? `<Data ss:Type="Number">${r.rank}</Data>` : `<Data ss:Type="String">—</Data>`}</Cell>
+              <Cell ss:StyleID="${gradeStyle}"><Data ss:Type="String">${xmlEsc(r.fullRemark)}</Data></Cell>
+            </Row>
+          `;
+        });
+
+        rowsXml += `
+          <Row ss:Height="10"></Row>
+          <Row ss:Height="24">
+            <Cell ss:MergeAcross="1" ss:StyleID="sSummary"><Data ss:Type="String">ملخص الفوج (${stats.count} تلميذ)</Data></Cell>
+            <Cell ss:MergeAcross="2" ss:StyleID="sSummary"><Data ss:Type="String">المعدل العام: ${stats.avg !== null ? stats.avg.toFixed(2) : '—'}</Data></Cell>
+            <Cell ss:MergeAcross="2" ss:StyleID="sSummary"><Data ss:Type="String">نسبة النجاح: ${stats.passRate !== null ? stats.passRate + '%' : '—'}</Data></Cell>
+            <Cell ss:MergeAcross="2" ss:StyleID="sSummary"><Data ss:Type="String">أعلى معدل: ${stats.max !== null ? stats.max.toFixed(2) : '—'}</Data></Cell>
+            <Cell ss:MergeAcross="3" ss:StyleID="sSummary"><Data ss:Type="String">أدنى معدل: ${stats.min !== null ? stats.min.toFixed(2) : '—'}</Data></Cell>
+          </Row>
+        `;
+
+        worksheetsXml += `
+          <Worksheet ss:Name="${sheetName}" ss:RightToLeft="1">
+            <Table>
+              <Column ss:Width="38"/><Column ss:Width="165"/><Column ss:Width="75"/>
+              <Column ss:Width="58"/><Column ss:Width="58"/><Column ss:Width="62"/><Column ss:Width="52"/><Column ss:Width="58"/>
+              <Column ss:Width="72"/><Column ss:Width="65"/><Column ss:Width="65"/><Column ss:Width="72"/>
+              <Column ss:Width="82"/><Column ss:Width="45"/><Column ss:Width="155"/>
+              ${rowsXml}
+            </Table>
+            <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
+              <DisplayRightToLeft/>
+              <PageSetup><Layout x:Orientation="Landscape"/></PageSetup>
+            </WorksheetOptions>
+          </Worksheet>
+        `;
+      });
+
+      // ورقة الإحصائيات وقوائم التلاميذ حسب كل تقدير
+      const cats = [
+        { name: 'امتياز', style: 'sGreen' },
+        { name: 'تهنئة', style: 'sGreen' },
+        { name: 'تشجيع', style: 'sBlue' },
+        { name: 'لوحة شرف', style: 'sBlue' },
+        { name: 'مقبول', style: 'sAmber' },
+        { name: 'دون المتوسط', style: 'sAmber' },
+        { name: 'ضعيف', style: 'sRed' }
+      ];
+      let statRowsXml = `
+        <Row ss:Height="28"><Cell ss:MergeAcross="2" ss:StyleID="sTitle1"><Data ss:Type="String">الإحصائيات الفصلية وقوائم التلاميذ حسب التقدير — ${xmlEsc(termName)}</Data></Cell></Row>
+        <Row ss:Height="24"><Cell ss:MergeAcross="2" ss:StyleID="sTitle2"><Data ss:Type="String">الأستاذ: ${xmlEsc(yr.teacher)} | مادة ${xmlEsc(yr.subject)} | ${xmlEsc(yr.school)} (${xmlEsc(yr.name)})</Data></Cell></Row>
+        <Row ss:Height="10"></Row>
+        <Row ss:Height="26">
+          <Cell ss:StyleID="sHeader"><Data ss:Type="String">التقدير البيداغوجي</Data></Cell>
+          <Cell ss:StyleID="sHeader"><Data ss:Type="String">العدد الإجمالي</Data></Cell>
+          <Cell ss:StyleID="sHeader"><Data ss:Type="String">قائمة التلاميذ ومعدلاتهم</Data></Cell>
+        </Row>
+      `;
+      cats.forEach(cat => {
+        const matched = [];
+        classes.forEach(c => {
+          getClassStats(c, currentTerm).rows.forEach(r => {
+            if (r.avg !== null && r.remark === cat.name) matched.push(`${r.student.name} [${c.name}: ${r.avg.toFixed(2)}]`);
+          });
+        });
+        statRowsXml += `
+          <Row ss:Height="34">
+            <Cell ss:StyleID="${cat.style}"><Data ss:Type="String">${xmlEsc(cat.name)}</Data></Cell>
+            <Cell ss:StyleID="${cat.style}"><Data ss:Type="Number">${matched.length}</Data></Cell>
+            <Cell ss:StyleID="sNameWrap"><Data ss:Type="String">${xmlEsc(matched.join(' ، ') || 'لا يوجد')}</Data></Cell>
+          </Row>
+        `;
+      });
+
+      worksheetsXml += `
+        <Worksheet ss:Name="الإحصائيات والتقديرات" ss:RightToLeft="1">
+          <Table>
+            <Column ss:Width="120"/><Column ss:Width="90"/><Column ss:Width="520"/>
+            ${statRowsXml}
+          </Table>
+          <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><DisplayRightToLeft/></WorksheetOptions>
+        </Worksheet>
+      `;
+
+      const workbookXml = `<?xml version="1.0" encoding="UTF-8"?>
+        <?mso-application progid="Excel.Sheet"?>
+        <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+          xmlns:o="urn:schemas-microsoft-com:office:office"
+          xmlns:x="urn:schemas-microsoft-com:office:excel"
+          xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+          <Styles>
+            <Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Cairo" ss:Size="10"/></Style>
+            <Style ss:ID="sTitle1"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Cairo" ss:Size="13" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0F2C4C" ss:Pattern="Solid"/></Style>
+            <Style ss:ID="sTitle2"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Cairo" ss:Size="11" ss:Bold="1" ss:Color="#0F2C4C"/><Interior ss:Color="#EDD38E" ss:Pattern="Solid"/></Style>
+            <Style ss:ID="sTitle3"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Cairo" ss:Size="11" ss:Bold="1" ss:Color="#065F46"/><Interior ss:Color="#D1FAE5" ss:Pattern="Solid"/></Style>
+            <Style ss:ID="sHeader"><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Cairo" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0F2C4C" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#C9A24B"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#C9A24B"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#334155"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#334155"/></Borders></Style>
+            <Style ss:ID="sCell"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Cairo" ss:Size="10" ss:Color="#0F172A"/><Interior ss:Color="#FFFFFF" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+            <Style ss:ID="sCellAlt"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Cairo" ss:Size="10" ss:Color="#0F172A"/><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+            <Style ss:ID="sName"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><Font ss:FontName="Cairo" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/><Interior ss:Color="#FFFFFF" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+            <Style ss:ID="sNameAlt"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><Font ss:FontName="Cairo" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+            <Style ss:ID="sNameWrap"><Alignment ss:Horizontal="Right" ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Cairo" ss:Size="10" ss:Color="#0F172A"/><Interior ss:Color="#FFFFFF" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+            <Style ss:ID="sEval"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Cairo" ss:Size="10" ss:Bold="1" ss:Color="#065F46"/><Interior ss:Color="#ECFDF5" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+            <Style ss:ID="sGreen"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Cairo" ss:Size="10" ss:Bold="1" ss:Color="#065F46"/><Interior ss:Color="#D1FAE5" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+            <Style ss:ID="sBlue"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Cairo" ss:Size="10" ss:Bold="1" ss:Color="#1E40AF"/><Interior ss:Color="#DBEAFE" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+            <Style ss:ID="sAmber"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Cairo" ss:Size="10" ss:Bold="1" ss:Color="#92400E"/><Interior ss:Color="#FEF3C7" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+            <Style ss:ID="sRed"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Cairo" ss:Size="10" ss:Bold="1" ss:Color="#991B1B"/><Interior ss:Color="#FEE2E2" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+            <Style ss:ID="sSummary"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Cairo" ss:Size="10" ss:Bold="1" ss:Color="#0F2C4C"/><Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#94A3B8"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#94A3B8"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#94A3B8"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#94A3B8"/></Borders></Style>
+          </Styles>
+          ${worksheetsXml}
+        </Workbook>`;
+
+      const blob = new Blob(['\uFEFF' + workbookXml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `الإتقان_${yr.subject}_${termName}_${yr.name.replace(/\s*\/\s*/g, '_')}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      closeModal();
+      showToast('✅ تم تصدير ملف Excel المنسّق بنفس جودة البرنامج بنجاح');
+    };
+
+    window.printCurrentWorkspace = function() {
+      const mainEl = document.getElementById('app-main');
+      if (!mainEl) return;
+      const clone = mainEl.cloneNode(true);
+      clone.querySelectorAll('.no-print').forEach(el => el.remove());
+      clone.querySelectorAll('input').forEach(inp => {
+        const span = document.createElement('span');
+        span.textContent = inp.value || '—';
+        span.style.fontWeight = '700';
+        inp.replaceWith(span);
+      });
+
+      const stylesHtml = Array.from(document.querySelectorAll('style')).map(s => s.outerHTML).join('\n');
+      const win = window.open('', '_blank');
+      if (!win) {
+        window.print();
+        return;
+      }
+      win.document.open();
+      win.document.write(`<!DOCTYPE html>
+        <html lang="ar" dir="rtl">
+        <head>
+          <meta charset="UTF-8" />
+          <title>طباعة — برنامج الإتقان</title>
+          <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+          ${stylesHtml}
+          <style>
+            @page { size: A4 portrait; margin: 10mm; }
+            body { background: #ffffff !important; color: #0f172a !important; padding: 0 !important; margin: 0 !important; }
+            .main-wrap { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; margin-bottom: 10px !important; }
+            .table-wrap { overflow: visible !important; }
+            .slips-grid, .stickers-grid { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 6mm !important; }
+            .slip-card, .sticker-card { break-inside: avoid !important; page-break-inside: avoid !important; }
+          </style>
+        </head>
+        <body>
+          <div class="main-wrap">${clone.innerHTML}</div>
+        </body>
+        </html>`);
+      win.document.close();
+      win.focus();
+      setTimeout(() => { try { win.print(); } catch (e) {} }, 350);
+    };
+
+    window.printParentInviteCards = function() {
+      parentsSubView = 'cards';
+      renderAll();
+      setTimeout(() => printCurrentWorkspace(), 120);
+    };
+
+    window.exportToCSV = function() {
+      const cls = getSelectedClass();
+      if (!cls) return;
+      const stats = getClassStats(cls, currentTerm);
+      let csv = '\uFEFFالرقم,اللقب والاسم,التقويم,الفرض,المراقبة,الاختبار,المعدل الفصلي,الرتبة,الملاحظة\n';
+      stats.rows.forEach((r, i) => {
+        const t = r.student.terms[currentTerm];
+        csv += `${i+1},"${r.student.name}",${r.evalSum},${t.test ?? ''},${r.cc ?? ''},${t.exam ?? ''},${r.avg ?? ''},${r.rank},"${r.remark}"\n`;
+      });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `الإتقان_${cls.name}.csv`;
+      a.click();
+      closeModal();
+      showToast('تم تصدير الملف بنجاح');
+    };
+
+    let speechRec = null;
+    window.openVoiceModal = function() {
+      openModal('🎙️ الإدخال الصوتي',
+        `<p style="font-size:13px;color:var(--muted);">استخدم الإدخال الصوتي السريع لتعبئة النقاط من الهاتف أو الحاسوب.</p>`,
+        `<button class="btn" onclick="closeModal()">إغلاق</button>`
+      );
+    };
+    window.stopSpeech = function() {
+      if (speechRec) { try { speechRec.stop(); } catch (e) {} speechRec = null; }
+    };
+
+    window.openSyncModal = function() {
+      openModal('🔄 حالة وإعدادات المزامنة السحابية',
+        `<div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="padding:10px 12px;border-radius:10px;background:${syncErrorDetail ? '#fef2f2' : '#ecfdf5'};border:1px solid ${syncErrorDetail ? '#fecaca' : '#a7f3d0'};font-size:12px;line-height:1.6;color:${syncErrorDetail ? '#991b1b' : '#065f46'};">
+            ${syncErrorDetail
+              ? `<strong>⚠️ تنبيه الاتصال السحابي:</strong><br>${esc(syncErrorDetail)}<br><span style="font-size:11px;">تأكد في لوحة Firebase من تفعيل <strong>Authentication → Anonymous</strong> ونشر قواعد <strong>Firestore Rules</strong>.</span>`
+              : `<strong>✅ الاتصال بالسحابة نشط وجاهز للمزامنة الفورية.</strong>`}
+          </div>
+          <label style="font-size:12px;font-weight:700;">رمز الغرفة المشترك بين الحاسوب والهاتف:</label>
+          <input id="inp-room-id" class="input" value="${esc(roomId)}" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="btn btn-navy btn-sm" onclick="forceSyncNow('push')">⬆️ رفع بيانات هذا الجهاز</button>
+            <button class="btn btn-em btn-sm" onclick="forceSyncNow('pull')">⬇️ جلب بيانات السحابة</button>
+          </div>
+        </div>`,
+        `<button class="btn" onclick="closeModal()">إغلاق</button>
+         <button class="btn btn-em" onclick="subscribeToRoom(document.getElementById('inp-room-id').value);closeModal();renderAll();showToast('تم تحديث رمز المزامنة');">ربط الرمز</button>`
+      );
+    };
+
+    window.openLogoModal = function() {
+      openModal('🖼️ شعار برنامج «الإتقان»',
+        `<div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <img src="${getLogoSrc()}" style="width:100px;height:100px;border-radius:50%;border:3px solid var(--gold);object-fit:cover;background:#fff;" />
+          <label class="btn btn-navy" style="cursor:pointer;">
+            اختيار صورة الشعار
+            <input type="file" accept="image/*" style="display:none" onchange="uploadCustomLogo(event)" />
+          </label>
+        </div>`,
+        `<button class="btn" onclick="closeModal()">إغلاق</button>`
+      );
+    };
+
+    window.uploadCustomLogo = function(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = e => {
+        localStorage.setItem(LOGO_KEY, e.target.result);
+        setupPwaSupport();
+        closeModal();
+        renderAll();
+        showToast('تم تحديث الشعار');
+      };
+      r.readAsDataURL(file);
+    };
+
+    // ==================== PWA INSTALL & OFFLINE SUPPORT ====================
+    let deferredInstallPrompt = null;
+
+    function buildPngIconDataUrl(size, callback) {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0f2c4c';
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, 0, 0, size, size);
+        callback(canvas.toDataURL('image/png'));
+      };
+      img.src = getLogoSrc();
+    }
+
+    function setupPwaSupport() {
+      buildPngIconDataUrl(512, (icon512) => {
+        const iconEl = document.getElementById('pwa-icon');
+        const appleEl = document.getElementById('pwa-apple-icon');
+        if (iconEl) iconEl.href = icon512;
+        if (appleEl) appleEl.href = icon512;
+
+        const manifest = {
+          name: 'الإتقان — برنامج الحاسوب والهاتف المزامن',
+          short_name: 'الإتقان',
+          description: 'دفتر التنقيط والتقويم البيداغوجي الشامل المزامن بين الحاسوب والهاتف',
+          start_url: window.location.href.split('#')[0],
+          display: 'standalone',
+          orientation: 'any',
+          background_color: '#0f2c4c',
+          theme_color: '#0f2c4c',
+          dir: 'rtl',
+          lang: 'ar',
+          icons: [
+            { src: icon512, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const manifestEl = document.getElementById('pwa-manifest');
+        if (manifestEl) {
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          manifestEl.href = URL.createObjectURL(blob);
+        }
+      });
+
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        const swCode = `
+          const CACHE_NAME = 'itqan-pwa-v1';
+          self.addEventListener('install', e => {
+            self.skipWaiting();
+            e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./']).catch(() => {})));
+          });
+          self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', e => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              fetch(e.request).then(res => {
+                const clone = res.clone();
+                caches.open(CACHE_NAME).then(c => c.put(e.request, clone)).catch(() => {});
+                return res;
+              }).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        const swUrl = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }));
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) btn.style.display = 'inline-flex';
+    });
+
+    window.triggerPwaInstall = async function() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          showToast('✅ تم تثبيت برنامج «الإتقان» بنجاح');
+          const btn = document.getElementById('pwa-install-btn');
+          if (btn) btn.style.display = 'none';
+        }
+        deferredInstallPrompt = null;
+      } else {
+        openInstallGuideModal();
+      }
+    };
+
+    window.openInstallGuideModal = function() {
+      openModal('📲 تثبيت برنامج «الإتقان» على الحاسوب والهاتف',
+        `<div style="display:flex;flex-direction:column;gap:12px;font-size:12.5px;line-height:1.7;">
+          <div style="padding:10px 12px;background:var(--bg);border-radius:10px;border-right:4px solid var(--navy);">
+            <strong>💻 أولاً: التثبيت كبرنامج سطح مكتب (Windows / Mac):</strong><br>
+            1. افتح رابط البرنامج في متصفح <strong>Chrome</strong> أو <strong>Edge</strong>.<br>
+            2. اضغط على أيقونة <strong>«تثبيت التطبيق / Install»</strong> في يمين شريط العنوان أعلى المتصفح (أو زر <strong>📲 تثبيت البرنامج</strong> أعلى الشاشة).<br>
+            3. سيظهر البرنامج كأيقونة مستقلة باسم <strong>«الإتقان»</strong> على سطح المكتب ويعمل بدون أشرطة متصفح.
+          </div>
+          <div style="padding:10px 12px;background:var(--bg);border-radius:10px;border-right:4px solid var(--emerald);">
+            <strong>📱 ثانياً: التثبيت كتطبيق هاتف متزامن (Android / iPhone):</strong><br>
+            1. انسخ رابط المزامنة من زر <strong>«🔗 نسخ رابط الهاتف»</strong> وافتحه في هاتفك.<br>
+            2. في <strong>Chrome (أندرويد)</strong> اختر <strong>«تثبيت التطبيق»</strong>، وفي <strong>Safari (آيفون)</strong> اضغط مشاركة ثم <strong>«إضافة إلى الشاشة الرئيسية»</strong>.<br>
+            3. تأكد أن رمز الغرفة في الجهازين هو نفسه: <span class="room-chip">${esc(roomId)}</span>
+          </div>
+        </div>`,
+        `<button class="btn btn-em btn-sm" onclick="copyPhoneSyncLink()">🔗 نسخ رابط الهاتف</button>
+         <button class="btn" onclick="closeModal()">إغلاق</button>`
+      );
+    };
+
+    // ==================== BOOT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem(THEME_KEY) === 'dark') {
+        document.body.classList.add('dark');
+        document.getElementById('theme-btn').textContent = '☀️';
+      }
+      setupPwaSupport();
+      initCloudSync();
+      if (initialParentPin) {
+        const found = findStudentByPin(initialParentPin);
+        if (found) {
+          if ((store.parentAccessMode || 'full') === 'disabled') {
+            lockAppNow();
+            setLockRole('parent');
+            document.getElementById('parent-pin-input').value = initialParentPin;
+            document.getElementById('parent-error').textContent = '🔒 فضاء أولياء التلاميذ مغلق مؤقتاً من طرف الأستاذ';
+            return;
+          }
+          activeParentStudentRef = { classId: found.cls.id, studentId: found.student.id, pin: found.student.pin };
+          document.getElementById('lock-overlay').classList.remove('open');
+          renderAll();
+          return;
+        }
+      }
+      if (isParentEntry) {
+        lockAppNow();
+        setLockRole('parent');
+        return;
+      }
+      if (sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1') {
+        renderAll();
+      } else {
+        lockAppNow();
+      }
+    });
+  </script>
+</body>
+</html>
