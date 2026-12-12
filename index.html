@@ -151,7 +151,17 @@
     }
     .brand-text-title { font-size: 16px; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .brand-text-sub { font-size: 11px; color: #cbd5e1; font-weight: 600; }
-    .header-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .action-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 5px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      flex-wrap: wrap;
+    }
 
     .h-btn {
       border: 1px solid rgba(255, 255, 255, 0.22);
@@ -765,26 +775,35 @@
       </div>
 
       <div class="header-actions" id="teacher-header-actions">
-        <div style="display:inline-flex;align-items:center;gap:4px;">
-          <select id="hdr-profile-select" class="select" style="width:auto;max-width:195px;padding:4px 8px;font-size:11.5px;background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(201,162,75,0.5);" onchange="switchTeacherProfile(this.value)" title="التبديل بين الأساتذة والمواد"></select>
+        <!-- المجموعة 1: الحساب والمزامنة والتثبيت -->
+        <div class="action-cluster">
+          <select id="hdr-profile-select" class="select" style="width:auto;max-width:185px;padding:4px 8px;font-size:11.5px;background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(201,162,75,0.5);" onchange="switchTeacherProfile(this.value)" title="التبديل بين الأساتذة والمواد"></select>
           <button type="button" class="h-btn h-btn-gold" style="padding:4px 8px;" onclick="openAddProfileModal()" title="إضافة أستاذ ومادة جديدة">➕ أستاذ</button>
+          <button type="button" class="sync-pill" onclick="openSyncModal()" title="مزامنة الحاسوب والهاتف">
+            <span id="sync-dot" class="sync-dot offline"></span>
+            <span id="sync-label">حفظ محلي</span>
+          </button>
+          <button type="button" id="pwa-install-btn" class="h-btn h-btn-emerald" onclick="triggerPwaInstall()" title="تثبيت البرنامج على الحاسوب أو الهاتف">📲 تثبيت</button>
         </div>
-        <button id="pwa-install-btn" class="h-btn h-btn-emerald" onclick="triggerPwaInstall()" title="تثبيت البرنامج على الحاسوب أو الهاتف">📲 تثبيت التطبيق</button>
-        <button class="sync-pill" onclick="openSyncModal()" title="مزامنة الحاسوب والهاتف">
-          <span id="sync-dot" class="sync-dot offline"></span>
-          <span id="sync-label">حفظ محلي</span>
-        </button>
-        <button class="h-btn" onclick="toggleViewMode()">
-          <span id="view-toggle-ico">📱</span>
-          <span id="view-toggle-txt">وضع الهاتف</span>
-        </button>
-        <button class="h-btn" onclick="openUniversalImportModal()" title="استيراد قوائم تلاميذ وعلامات من صيغ متعددة">📥 استيراد</button>
-        <button class="h-btn h-btn-emerald" onclick="openRaqmanaModal()" title="استيراد ملف الرقمنة وملؤه بالنقاط مباشرة">🏛️ الرقمنة</button>
-        <button class="h-btn h-btn-gold" onclick="openVoiceModal()">🎙️ صوتي</button>
-        <button class="h-btn" onclick="openExportModal()">📤 تصدير</button>
-        <button class="h-btn" onclick="printCurrentWorkspace()" title="طباعة الصفحة الحالية">🖨️ طباعة</button>
-        <button class="h-btn" onclick="toggleTheme()" id="theme-btn" title="الوضع الليلي/النهاري">🌙</button>
-        <button class="h-btn h-btn-danger" onclick="lockAppNow()" title="العودة إلى واجهة الدخول الأولى">🚪 خروج</button>
+
+        <!-- المجموعة 2: الإدخال السريع والاستيراد والرقمنة -->
+        <div class="action-cluster">
+          <button type="button" class="h-btn h-btn-gold" onclick="openVoiceModal()" title="إدخال صوتي مباشر للنقاط دون تسجيل">🎙️ إدخال صوتي</button>
+          <button type="button" class="h-btn" onclick="openUniversalImportModal()" title="استيراد قوائم تلاميذ وعلامات من صيغ متعددة">📥 استيراد</button>
+          <button type="button" class="h-btn h-btn-emerald" onclick="openRaqmanaModal()" title="استيراد ملف الرقمنة وملؤه بالنقاط مباشرة">🏛️ الرقمنة</button>
+        </div>
+
+        <!-- المجموعة 3: التصدير والطباعة وإعدادات العرض -->
+        <div class="action-cluster">
+          <button type="button" class="h-btn" onclick="openExportModal()" title="تصدير الكشوف والنسخ الاحتياطي">📤 تصدير</button>
+          <button type="button" class="h-btn" onclick="printCurrentWorkspace()" title="طباعة الصفحة الحالية">🖨️ طباعة</button>
+          <button type="button" class="h-btn" onclick="toggleViewMode()" title="التبديل بين وضع الهاتف والحاسوب">
+            <span id="view-toggle-ico">📱</span>
+            <span id="view-toggle-txt">الهاتف</span>
+          </button>
+          <button type="button" class="h-btn" onclick="toggleTheme()" id="theme-btn" title="الوضع الليلي/النهاري">🌙</button>
+          <button type="button" class="h-btn h-btn-danger" onclick="lockAppNow()" title="العودة إلى واجهة الدخول الأولى">🚪 خروج</button>
+        </div>
       </div>
     </div>
 
@@ -1582,7 +1601,7 @@
       document.body.classList.remove('mode-mobile', 'mode-desktop');
       document.body.classList.add(viewMode === 'mobile' ? 'mode-mobile' : 'mode-desktop');
       document.getElementById('view-toggle-ico').textContent = viewMode === 'mobile' ? '💻' : '📱';
-      document.getElementById('view-toggle-txt').textContent = viewMode === 'mobile' ? 'وضع الحاسوب' : 'وضع الهاتف';
+      document.getElementById('view-toggle-txt').textContent = viewMode === 'mobile' ? 'الحاسوب' : 'الهاتف';
       renderAll();
       showToast(viewMode === 'mobile' ? 'تم التبديل إلى وضع الهاتف' : 'تم التبديل إلى وضع الحاسوب');
     };
@@ -4471,8 +4490,17 @@
     let voiceIdx = 0;
     let voiceTargetField = 'exam';
     let voiceAutoNext = true;
-    let mediaRecorder = null;
-    let audioChunks = [];
+    let isVoiceListening = false;
+
+    const VOICE_FIELDS = [
+      { key: 'exam', label: 'الاختبار', max: 20, group: 'grades' },
+      { key: 'test', label: 'الفرض', max: 20, group: 'grades' },
+      { key: 'c1', label: 'الكراس', max: 5, group: 'eval' },
+      { key: 'c2', label: 'الهندام', max: 3, group: 'eval' },
+      { key: 'c3', label: 'الانضباط', max: 5, group: 'eval' },
+      { key: 'c4', label: 'أ.م', max: 5, group: 'eval' },
+      { key: 'c5', label: 'الإبداع', max: 2, group: 'eval' }
+    ];
 
     function parseArabicSpokenNumber(txt) {
       let s = String(txt || '')
@@ -4524,78 +4552,124 @@
       return val;
     }
 
+    function updateVoiceModalDisplay() {
+      const cls = getSelectedClass();
+      if (!cls || !cls.students.length) return;
+      voiceIdx = Math.max(0, Math.min(cls.students.length - 1, voiceIdx));
+      const st = cls.students[voiceIdx];
+      const t = st.terms[currentTerm] || {};
+      const fMeta = VOICE_FIELDS.find(f => f.key === voiceTargetField) || VOICE_FIELDS[0];
+      const curVal = t[voiceTargetField];
+
+      document.querySelectorAll('.v-field-pill').forEach(btn => {
+        const isAct = btn.getAttribute('data-fkey') === voiceTargetField;
+        btn.className = `pill v-field-pill ${isAct ? 'active-em' : ''}`;
+      });
+
+      const counterEl = document.getElementById('v-st-counter');
+      if (counterEl) counterEl.textContent = `التلميذ ${voiceIdx + 1} من ${cls.students.length} — ${fMeta.label} (/${fMeta.max})`;
+
+      const nameEl = document.getElementById('v-st-name');
+      if (nameEl) nameEl.textContent = `${voiceIdx + 1}. ${st.name}`;
+
+      const curEl = document.getElementById('v-st-curval');
+      if (curEl) {
+        curEl.innerHTML = `القيمة الحالية في <strong>${fMeta.label}</strong>: <span class="badge b-blue" style="font-size:12px;">${curVal !== null && curVal !== undefined && curVal !== '' ? curVal : 'فارغ'} / ${fMeta.max}</span>`;
+      }
+
+      const snapEl = document.getElementById('v-st-snapshot');
+      if (snapEl) {
+        const calc = calcTerm(t);
+        snapEl.innerHTML = `
+          <span>التقويم: <strong>${calc.evalSum}</strong></span>
+          <span>الفرض: <strong>${t.test ?? '—'}</strong></span>
+          <span>الاختبار: <strong>${t.exam ?? '—'}</strong></span>
+        `;
+      }
+    }
+
+    window.setVoiceTargetField = function(fieldKey) {
+      voiceTargetField = fieldKey;
+      updateVoiceModalDisplay();
+    };
+
     window.openVoiceModal = function() {
       const cls = getSelectedClass();
       if (!cls || !cls.students.length) {
         showToast('⚠️ يرجى اختيار فوج يحتوي على تلاميذ أولاً');
         return;
       }
+      if (currentTab === 'eval' && !['c1','c2','c3','c4','c5'].includes(voiceTargetField)) {
+        voiceTargetField = 'c1';
+      } else if (currentTab === 'grades' && !['exam','test'].includes(voiceTargetField)) {
+        voiceTargetField = 'exam';
+      }
       voiceIdx = 0;
-      const termName = TERMS.find(t => t.id === currentTerm).name;
-      openModal(`🎙️ الإدخال الصوتي الذكي — فوج ${cls.name} (${termName})`,
+      const classes = getClasses();
+      openModal('🎙️ الإدخال الصوتي المباشر السلس',
         `<div style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <div>
-              <label style="font-size:11.5px;font-weight:700;color:var(--muted);">الحقل المستهدف:</label>
-              <select class="select" style="font-size:12.5px;" onchange="voiceTargetField=this.value">
-                <option value="exam" ${voiceTargetField==='exam'?'selected':''}>الاختبار الفصلي (/20)</option>
-                <option value="test" ${voiceTargetField==='test'?'selected':''}>الفرض المحروس (/20)</option>
-                <option value="c1" ${voiceTargetField==='c1'?'selected':''}>الكراس (/5)</option>
-                <option value="c2" ${voiceTargetField==='c2'?'selected':''}>الهندام (/3)</option>
-                <option value="c3" ${voiceTargetField==='c3'?'selected':''}>الانضباط (/5)</option>
-                <option value="c4" ${voiceTargetField==='c4'?'selected':''}>أ.م (/5)</option>
-                <option value="c5" ${voiceTargetField==='c5'?'selected':''}>الإبداع (/2)</option>
-              </select>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div class="pill-bar">
+              ${classes.map(c => `<button type="button" class="pill ${currentClassId===c.id?'active':''}" onclick="selectClass('${c.id}');voiceIdx=0;updateVoiceModalDisplay();">${esc(c.name)}</button>`).join('')}
             </div>
-            <div>
-              <label style="font-size:11.5px;font-weight:700;color:var(--muted);">الانتقال التلقائي:</label>
-              <select class="select" style="font-size:12.5px;" onchange="voiceAutoNext=(this.value==='1')">
-                <option value="1" ${voiceAutoNext?'selected':''}>تلقائي للتلميذ الموالي</option>
-                <option value="0" ${!voiceAutoNext?'selected':''}>يدوي (البقاء على التلميذ)</option>
-              </select>
+            <div class="pill-bar">
+              ${TERMS.map(tm => `<button type="button" class="pill ${currentTerm===tm.id?'active-em':''}" onclick="selectTerm('${tm.id}');updateVoiceModalDisplay();">${tm.name}</button>`).join('')}
             </div>
           </div>
 
-          <div style="background:var(--bg);border:1.5px solid var(--emerald);padding:12px;border-radius:12px;text-align:center;">
-            <div style="font-size:11px;color:var(--muted);font-weight:700;">التلميذ الحالي (${voiceIdx + 1} من ${cls.students.length}):</div>
-            <div id="v-st-name" style="font-size:18px;font-weight:800;color:var(--navy);margin:3px 0;">1. ${esc(cls.students[0].name)}</div>
-            <div id="v-st-msg" style="font-size:12px;font-weight:700;color:var(--emerald);">اضغط «🎙️ بدء الإملاء» وانطق النقطة (مثال: 15 ونصف)</div>
-            <div id="v-heard-raw" style="font-size:11px;color:var(--muted);margin-top:3px;min-height:15px;"></div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <span style="font-size:11.5px;font-weight:800;color:var(--navy);">⚡ اختر الحقل (أو انطق اسمه مباشرة مثل: «فرض 14» أو «كراس 4»):</span>
+            <div class="pill-bar" style="justify-content:center;">
+              ${VOICE_FIELDS.map(f => `<button type="button" data-fkey="${f.key}" class="pill v-field-pill ${voiceTargetField===f.key?'active-em':''}" onclick="setVoiceTargetField('${f.key}')">${f.label} (/${f.max})</button>`).join('')}
+            </div>
           </div>
 
-          <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+          <div style="background:var(--bg);border:2px solid var(--emerald);padding:13px 12px;border-radius:14px;text-align:center;display:flex;flex-direction:column;gap:5px;">
+            <div id="v-st-counter" style="font-size:11.5px;color:var(--muted);font-weight:700;"></div>
+            <div id="v-st-name" style="font-size:19px;font-weight:800;color:var(--navy);"></div>
+            <div id="v-st-curval" style="font-size:12px;"></div>
+            <div id="v-st-snapshot" style="display:flex;justify-content:center;gap:14px;font-size:11.5px;color:var(--muted);padding-top:4px;border-top:1px dashed var(--border-soft);"></div>
+            <div id="v-st-msg" style="font-size:12px;font-weight:800;color:var(--emerald);margin-top:3px;">اضغط «🎙️ بدء الإدخال الصوتي» وانطق النقطة مباشرة</div>
+            <div id="v-heard-raw" style="font-size:11px;color:var(--muted);min-height:14px;"></div>
+          </div>
+
+          <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-sm" onclick="stepVoice(-1)">⏮️ السابق</button>
-            <button type="button" class="btn btn-em" onclick="startSpeech()">🎙️ بدء الإملاء الصوتي</button>
+            <button type="button" id="v-toggle-mic-btn" class="btn btn-em" onclick="toggleSpeechSession()">🎙️ بدء الإدخال الصوتي</button>
             <button type="button" class="btn btn-sm" onclick="stepVoice(1)">التالي ⏭️</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="stopSpeech()">⏹️ إيقاف</button>
           </div>
 
-          <div style="border-top:1px dashed var(--border-soft);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
-            <label style="font-size:11.5px;font-weight:700;color:var(--muted);">🎧 تسجيل ملاحظة صوتية وحفظها:</label>
-            <div style="display:flex;gap:8px;justify-content:center;">
-              <button type="button" class="btn btn-navy btn-sm" onclick="startAudioRec()">⏺️ تسجيل صوتي</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="stopAudioRec()">⏹️ إنهاء التسجيل</button>
-            </div>
-            <div id="audio-rec-out" style="text-align:center;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--card-alt);border-radius:10px;font-size:11.5px;flex-wrap:wrap;gap:6px;">
+            <label style="display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;">
+              <input type="checkbox" ${voiceAutoNext ? 'checked' : ''} onchange="voiceAutoNext=this.checked" style="accent-color:var(--emerald);" />
+              <span>انتقال تلقائي للتلميذ الموالي بعد كل نقطة</span>
+            </label>
+            <span style="color:var(--muted);">أوامر صوتية: <strong>التالي</strong> • <strong>السابق</strong> • <strong>فرض</strong> • <strong>اختبار</strong> • <strong>تقويم</strong></span>
           </div>
         </div>`,
         `<button class="btn" onclick="closeModal()">إغلاق</button>`
       );
+      updateVoiceModalDisplay();
     };
 
     window.stepVoice = function(d) {
       const cls = getSelectedClass();
       if (!cls || !cls.students.length) return;
       voiceIdx = Math.max(0, Math.min(cls.students.length - 1, voiceIdx + d));
-      const el = document.getElementById('v-st-name');
-      if (el) el.textContent = `${voiceIdx + 1}. ${cls.students[voiceIdx].name}`;
+      updateVoiceModalDisplay();
+    };
+
+    window.toggleSpeechSession = function() {
+      if (isVoiceListening) stopSpeech();
+      else startSpeech();
     };
 
     window.startSpeech = function() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const msgEl = document.getElementById('v-st-msg');
+      const micBtn = document.getElementById('v-toggle-mic-btn');
       if (!SR) {
-        if (msgEl) msgEl.textContent = '⚠️ متصفحك لا يدعم التعرف على الصوت (استخدم Chrome أو Edge)';
+        if (msgEl) msgEl.textContent = '⚠️ متصفحك لا يدعم الإدخال الصوتي المباشر (استخدم Chrome أو Edge)';
         return;
       }
       stopSpeech();
@@ -4605,18 +4679,30 @@
       speechRec.continuous = true;
 
       speechRec.onstart = () => {
+        isVoiceListening = true;
+        if (micBtn) {
+          micBtn.className = 'btn btn-danger';
+          micBtn.textContent = '⏹️ إيقاف الميكروفون';
+        }
         if (msgEl) {
           msgEl.style.color = '#dc2626';
-          msgEl.textContent = '🔴 جاري الاستماع... انطق النقطة أو اسم التلميذ + النقطة';
+          msgEl.textContent = '🔴 الميكروفون نشط الآن... انطق النقطة أو اسم الحقل + النقطة';
+        }
+      };
+
+      speechRec.onend = () => {
+        if (isVoiceListening && document.getElementById('modal-bg')?.classList.contains('open')) {
+          try { speechRec.start(); } catch (e) {}
         }
       };
 
       speechRec.onerror = (err) => {
-        if (msgEl) {
-          msgEl.style.color = '#dc2626';
-          msgEl.textContent = err.error === 'not-allowed'
-            ? '❌ يرجى السماح للمتصفح باستخدام الميكروفون'
-            : '⚠️ تعذر الالتقاط، أعد المحاولة';
+        if (err.error === 'not-allowed') {
+          isVoiceListening = false;
+          if (msgEl) {
+            msgEl.style.color = '#dc2626';
+            msgEl.textContent = '❌ يرجى السماح للمتصفح باستخدام الميكروفون';
+          }
         }
       };
 
@@ -4626,6 +4712,16 @@
         if (rawEl) rawEl.textContent = `المسموع: «${transcript}»`;
 
         const normSpoken = normalizeArabicName(transcript);
+
+        // التبديل السريع بين الحقول بالصوت (التقويم / الفرض / الاختبار)
+        if (/اختبار|الاختبار/.test(normSpoken)) setVoiceTargetField('exam');
+        else if (/فرض|الفرض/.test(normSpoken)) setVoiceTargetField('test');
+        else if (/كراس|الكراس|تقويم|التقويم/.test(normSpoken)) setVoiceTargetField('c1');
+        else if (/هندام|الهندام/.test(normSpoken)) setVoiceTargetField('c2');
+        else if (/انضباط|الانضباط/.test(normSpoken)) setVoiceTargetField('c3');
+        else if (/اعمال|مشاركه/.test(normSpoken)) setVoiceTargetField('c4');
+        else if (/ابداع|الابداع/.test(normSpoken)) setVoiceTargetField('c5');
+
         if (/التالي|تخطي/.test(normSpoken)) {
           stepVoice(1);
           return;
@@ -4638,7 +4734,6 @@
         const cls = getSelectedClass();
         if (!cls || !cls.students.length) return;
 
-        // البحث إن نطق الأستاذ اسم تلميذ معين مع النقطة
         let targetIdx = voiceIdx;
         cls.students.forEach((s, idx) => {
           const nName = normalizeArabicName(s.name);
@@ -4649,26 +4744,27 @@
 
         const val = parseArabicSpokenNumber(transcript);
         if (val !== null && cls.students[targetIdx]) {
-          const maxMap = { c1:5, c2:3, c3:5, c4:5, c5:2, test:20, exam:20 };
-          const maxVal = maxMap[voiceTargetField] || 20;
-          const clamped = Math.max(0, Math.min(maxVal, +val.toFixed(2)));
+          const fMeta = VOICE_FIELDS.find(f => f.key === voiceTargetField) || VOICE_FIELDS[0];
+          const clamped = Math.max(0, Math.min(fMeta.max, +val.toFixed(2)));
           cls.students[targetIdx].terms[currentTerm][voiceTargetField] = clamped;
           persistStore();
           renderAll();
 
           if (msgEl) {
             msgEl.style.color = 'var(--emerald)';
-            msgEl.textContent = `✅ ${cls.students[targetIdx].name}: ${clamped} / ${maxVal}`;
+            msgEl.textContent = `✅ ${cls.students[targetIdx].name} — ${fMeta.label}: ${clamped} / ${fMeta.max}`;
           }
-          showToast(`🎙️ ${cls.students[targetIdx].name}: ${clamped}`);
+          showToast(`🎙️ ${cls.students[targetIdx].name} (${fMeta.label}): ${clamped}`);
 
           if (voiceAutoNext && targetIdx === voiceIdx) {
-            if (voiceIdx < cls.students.length - 1) stepVoice(1);
-            else {
+            if (voiceIdx < cls.students.length - 1) {
+              voiceIdx++;
+            } else {
               stopSpeech();
-              if (msgEl) msgEl.textContent = '🎉 اكتمل إملاء جميع تلاميذ الفوج!';
+              if (msgEl) msgEl.textContent = `🎉 اكتمل إدخال ${fMeta.label} لجميع تلاميذ الفوج!`;
             }
           }
+          updateVoiceModalDisplay();
         }
       };
 
@@ -4678,11 +4774,17 @@
     };
 
     window.stopSpeech = function() {
+      isVoiceListening = false;
       if (speechRec) { try { speechRec.stop(); } catch (e) {} speechRec = null; }
+      const micBtn = document.getElementById('v-toggle-mic-btn');
+      if (micBtn) {
+        micBtn.className = 'btn btn-em';
+        micBtn.textContent = '🎙️ بدء الإدخال الصوتي';
+      }
       const msgEl = document.getElementById('v-st-msg');
       if (msgEl) {
         msgEl.style.color = 'var(--emerald)';
-        msgEl.textContent = 'تم إيقاف الاستماع.';
+        msgEl.textContent = 'الميكروفون متوقف.';
       }
     };
 
