@@ -714,6 +714,47 @@
         page-break-inside: avoid !important;
       }
     }
+
+    /* ==================== WEEKLY CLICK DEDUCTION MATRIX ==================== */
+    .eval-sub-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .eval-matrix-info {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      background: rgba(201, 162, 75, 0.16);
+      border: 1px solid var(--gold);
+      padding: 5px 11px;
+      border-radius: 9px;
+    }
+    body.dark .eval-matrix-info { color: var(--gold-light); }
+    .chk-cell {
+      width: 38px;
+      min-width: 34px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--muted);
+      opacity: 0.45;
+      transition: background 0.12s ease;
+    }
+    .chk-cell:hover { background: rgba(14, 107, 78, 0.1) !important; opacity: 1; }
+    .chk-cell.checked {
+      background: #fee2e2 !important;
+      color: #dc2626 !important;
+      opacity: 1;
+    }
+    body.dark .chk-cell.checked {
+      background: rgba(220, 38, 38, 0.28) !important;
+      color: #fca5a5 !important;
+    }
   </style>
 </head>
 <body>
@@ -1154,6 +1195,16 @@
     let viewMode = 'auto';
     window.slipsMode = 'class';
     let parentsSubView = 'list';
+    let evalViewMode = 'classic'; // 'classic' أو 'matrix'
+    let activeMatrixCrit = 'c1';
+    const MATRIX_WEEKS = 10;
+    const MATRIX_CRITERIA = [
+      { key: 'c1', label: 'الكراس',   max: 5, deduction: 0.5  },
+      { key: 'c2', label: 'الهندام',  max: 3, deduction: 0.5  },
+      { key: 'c3', label: 'الانضباط', max: 5, deduction: 0.5  },
+      { key: 'c4', label: 'أ.م',      max: 5, deduction: 0.5  },
+      { key: 'c5', label: 'الإبداع',  max: 2, deduction: 0.25 }
+    ];
     window.statsClassFilter = 'all';
     let customPortalUrl = '';
     let welcomeBannerText = 'يسرّ أستاذ المادة دعوتكم لمتابعة نتائج ومواظبة ابنكم/ابنتكم وملاحظات التقويم المستمر عبر فضاء «الإتقان» الرقمي باستعمال الرابط وكلمة المرور أسفله:';
@@ -1448,6 +1499,19 @@
       document.getElementById('lock-overlay').classList.add('open');
     };
 
+    function recordParentView(cls, st, termId) {
+      if (!cls || !st) return;
+      const t = st.terms && st.terms[termId];
+      if (!t) return;
+      t.parentViewed = true;
+      t.parentViewedAt = new Date().toLocaleString('ar-DZ', {
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit'
+      });
+      t.parentViewedCount = (Number(t.parentViewedCount) || 0) + 1;
+      persistStore(true);
+    }
+
     window.unlockParentPortal = function(pinOverride = null) {
       if ((store.parentAccessMode || 'full') === 'disabled') {
         document.getElementById('parent-error').textContent = '🔒 فضاء أولياء التلاميذ مغلق مؤقتاً من طرف الأستاذ';
@@ -1457,6 +1521,7 @@
       const found = findStudentByPin(pin);
       if (found) {
         activeParentStudentRef = { classId: found.cls.id, studentId: found.student.id, pin: found.student.pin };
+        recordParentView(found.cls, found.student, currentTerm);
         document.getElementById('lock-overlay').classList.remove('open');
         renderAll();
       } else {
@@ -1699,6 +1764,25 @@
     const renderAll = window.renderAll;
 
     // ==================== PARENT PORTAL VIEW (PRIVATE) ====================
+    window.submitParentSelfPhone = function(clsId, stId) {
+      const inp = document.getElementById('parent-self-phone-input');
+      const err = document.getElementById('parent-self-phone-err');
+      if (!inp) return;
+      const raw = inp.value.trim();
+      const digits = raw.replace(/[^\d]/g, '');
+      if (digits.length < 9) {
+        if (err) err.textContent = '⚠️ يُرجى إدخال رقم هاتف صحيح (مثال: 0550123456)';
+        return;
+      }
+      const cls = getClasses().find(c => c.id === clsId);
+      const st = cls?.students.find(s => s.id === stId);
+      if (!st) return;
+      st.parentPhone = raw;
+      persistStore(true);
+      showToast('✅ تم حفظ رقم هاتفكم ومزامنته مع أستاذ المادة');
+      renderAll();
+    };
+
     function renderParentPortalView(el) {
       const accessMode = store.parentAccessMode || 'full';
       if (accessMode === 'disabled' && !activeParentStudentRef.teacherPreview) {
@@ -1744,6 +1828,26 @@
             <h2 style="font-size:21px;font-weight:800;margin-top:6px;">${esc(st.name)}</h2>
             <p style="font-size:12.5px;color:#cbd5e1;margin-top:3px;">القسم: <strong>${esc(cls.name)}</strong> | مادة ${esc(yr.subject)} | الأستاذ: ${esc(yr.teacher)}</p>
           </div>
+
+          ${!st.parentPhone ? `
+            <div class="card" style="border:1.5px solid var(--gold);background:#fffbeb;">
+              <div style="font-size:13px;font-weight:800;color:#92400e;margin-bottom:6px;">
+                📱 يُرجى تسجيل رقم هاتفكم لتصلكم التنبيهات والرسائل الطارئة من أستاذ المادة:
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input type="tel" id="parent-self-phone-input" class="input" style="flex:1;min-width:190px;direction:ltr;text-align:left;background:#ffffff;" placeholder="0550123456" onkeydown="if(event.key==='Enter') submitParentSelfPhone('${cls.id}', ${st.id})" />
+                <button type="button" class="btn btn-em btn-sm" style="padding:8px 16px;" onclick="submitParentSelfPhone('${cls.id}', ${st.id})">💾 حفظ الرقم</button>
+              </div>
+              <div id="parent-self-phone-err" style="font-size:11.5px;font-weight:700;color:#dc2626;margin-top:4px;"></div>
+            </div>
+          ` : `
+            <div class="card" style="padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#ecfdf5;border-color:#a7f3d0;">
+              <span style="font-size:12px;font-weight:700;color:#065f46;">
+                ✅ رقم الهاتف المسجّل للتنبيهات: <strong dir="ltr">${esc(st.parentPhone)}</strong>
+              </span>
+              <button type="button" class="btn btn-sm" style="font-size:11px;padding:3px 9px;" onclick="const p=prompt('تعديل رقم الهاتف:', '${esc(st.parentPhone)}'); if(p!==null && p.trim()){ const c=getClasses().find(x=>x.id==='${cls.id}'); const s=c?.students.find(x=>x.id===${st.id}); if(s){ s.parentPhone=p.trim(); persistStore(true); showToast('تم تحديث رقم الهاتف'); renderAll(); } }">✏️ تعديل</button>
+            </div>
+          `}
 
           ${t.parentNote ? `
             <div class="card" style="border-right:5px solid ${t.isUrgent ? '#dc2626' : 'var(--emerald)'};${t.isUrgent ? 'background:#fef2f2;border-color:#fca5a5;' : 'background:#ecfdf5;border-color:#a7f3d0;'}">
@@ -1837,6 +1941,47 @@
       renderAll();
     };
 
+    function ensureTermChecks(termObj) {
+      if (!termObj.checks) termObj.checks = {};
+      MATRIX_CRITERIA.forEach(c => {
+        if (!Array.isArray(termObj.checks[c.key]) || termObj.checks[c.key].length !== MATRIX_WEEKS) {
+          termObj.checks[c.key] = Array(MATRIX_WEEKS).fill(0);
+        }
+      });
+    }
+
+    window.setEvalViewMode = function(mode) {
+      evalViewMode = mode;
+      renderAll();
+    };
+
+    window.setMatrixCriterion = function(critKey) {
+      activeMatrixCrit = critKey;
+      renderAll();
+    };
+
+    window.toggleMatrixCheck = function(stId, critKey, weekIdx) {
+      const cls = getSelectedClass();
+      const st = cls?.students.find(s => s.id === stId);
+      if (!st) return;
+      const crit = MATRIX_CRITERIA.find(c => c.key === critKey);
+      if (!crit) return;
+
+      const t = st.terms[currentTerm];
+      ensureTermChecks(t);
+
+      // عكس حالة النقرة (0 <-> 1)
+      t.checks[critKey][weekIdx] = t.checks[critKey][weekIdx] ? 0 : 1;
+
+      // حساب العلامة الجديدة بالخصم العكسي وحد أدنى 0
+      const clicks = t.checks[critKey].reduce((s, v) => s + (v ? 1 : 0), 0);
+      const newScore = Math.max(0, Number((crit.max - clicks * crit.deduction).toFixed(2)));
+      t[critKey] = newScore; // ينعكس مباشرة في كامل البرنامج
+
+      persistStore();
+      renderAll();
+    };
+
     function renderEval(el) {
       const cls = getSelectedClass();
       if (!cls) { el.innerHTML = `<div class="card">لا توجد أفواج حالياً.</div>`; return; }
@@ -1844,8 +1989,65 @@
       const list = cls.students.filter(s => !q || s.name.toLowerCase().includes(q));
       const mobile = isMobileView();
 
+      const switcherHtml = `
+        <div class="eval-sub-bar no-print">
+          <div class="pill-bar">
+            <button type="button" class="pill ${evalViewMode==='classic'?'active':''}" onclick="setEvalViewMode('classic')">📝 الجدول الكلاسيكي</button>
+            <button type="button" class="pill ${evalViewMode==='matrix'?'active-em':''}" onclick="setEvalViewMode('matrix')">☑️ مرصوفة النقر (خصم عكسي)</button>
+          </div>
+          ${evalViewMode === 'matrix' ? `
+            <div class="pill-bar">
+              ${MATRIX_CRITERIA.map(c => `<button type="button" class="pill ${activeMatrixCrit===c.key?'active':''}" onclick="setMatrixCriterion('${c.key}')">${c.label} (/${c.max})</button>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
       let content = '';
-      if (!mobile) {
+      if (evalViewMode === 'matrix') {
+        const crit = MATRIX_CRITERIA.find(c => c.key === activeMatrixCrit) || MATRIX_CRITERIA[0];
+        content = `
+          <div class="eval-matrix-info" style="margin-bottom:10px;text-align:center;">
+            انقر على خانة الأسبوع لتسجيل أو إلغاء التقصير (<strong>✗</strong>) — العلامة القصوى: <strong>${crit.max}</strong> | الخصم لكل نقرة: <strong>${crit.deduction}</strong> | الحد الأدنى: <strong>0</strong>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الرقم</th>
+                  <th class="right">اللقب والاسم</th>
+                  ${Array.from({ length: MATRIX_WEEKS }, (_, i) => `<th>أ${i + 1}</th>`).join('')}
+                  <th>النقرات</th>
+                  <th>${crit.label} (/${crit.max})</th>
+                  <th>التقويم (/20)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map((st, idx) => {
+                  const t = st.terms[currentTerm];
+                  ensureTermChecks(t);
+                  const checks = t.checks[crit.key];
+                  const clicks = checks.reduce((s, v) => s + (v ? 1 : 0), 0);
+                  const res = calcTerm(t);
+                  const sc = Number(t[crit.key]) || 0;
+                  return `
+                    <tr>
+                      <td>${idx + 1}</td>
+                      <td class="right"><strong>${esc(st.name)}</strong></td>
+                      ${checks.map((v, wIdx) => `
+                        <td class="chk-cell ${v ? 'checked' : ''}" onclick="toggleMatrixCheck(${st.id},'${crit.key}',${wIdx})" title="أسبوع ${wIdx + 1}">
+                          ${v ? '✗' : '·'}
+                        </td>
+                      `).join('')}
+                      <td><strong>${clicks}</strong></td>
+                      <td><span class="badge ${sc === 0 ? 'b-red' : (sc === crit.max ? 'b-green' : 'b-blue')}">${sc.toFixed(2)}</span></td>
+                      <td><span class="badge ${res.evalSum >= 10 ? 'b-green' : 'b-red'}">${res.evalSum} / 20</span></td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      } else if (!mobile) {
         content = `
           <div class="table-wrap">
             <table>
@@ -1914,7 +2116,7 @@
           </div>`;
       }
 
-      el.innerHTML = renderSelectorBar(true, true) + content;
+      el.innerHTML = renderSelectorBar(true, true) + switcherHtml + content;
     }
 
     // ==================== TAB 3: TRIMESTER GRADES ====================
@@ -2288,6 +2490,102 @@
       showToast(t.isUrgent ? '🚨 تم تفعيل حالة الطوارئ لرسالة الولي' : 'تم إلغاء صفة الاستعجال');
     };
 
+    function normalizePhoneForWhatsApp(rawPhone) {
+      let digits = String(rawPhone || '').replace(/[^\d]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      // تحويل الأرقام الجزائرية التي تبدأ بـ 0 إلى صيغة +213 الدولية تلقائياً
+      if (digits.length === 10 && digits.startsWith('0')) {
+        digits = '213' + digits.slice(1);
+      } else if (digits.length === 9 && (digits.startsWith('5') || digits.startsWith('6') || digits.startsWith('7'))) {
+        digits = '213' + digits;
+      }
+      return digits;
+    }
+
+    function buildParentMessageText(cls, st, overrideNote = null, overrideUrgent = null) {
+      const yr = getActiveYear();
+      const t = st.terms[currentTerm] || {};
+      const note = overrideNote !== null ? String(overrideNote).trim() : String(t.parentNote || '').trim();
+      const isUrg = overrideUrgent !== null ? !!overrideUrgent : !!t.isUrgent;
+      const baseHref = (customPortalUrl || window.location.href.split('?')[0].split('#')[0]).trim();
+      let inviteUrl = baseHref;
+      try {
+        const url = new URL(baseHref);
+        if (roomId && roomId !== DEFAULT_ROOM_ID) url.searchParams.set('room', roomId);
+        url.searchParams.set('p', st.pin);
+        url.hash = `p=${encodeURIComponent(st.pin)}`;
+        inviteUrl = url.toString();
+      } catch (e) {}
+
+      const headerPrefix = isUrg
+        ? '🚨 تنبيه عاجل من أستاذ المادة:\n'
+        : (note ? '🌟 رسالة من أستاذ المادة لولي التلميذ:\n' : 'السلام عليكم ورحمة الله وبركاته،\n');
+      const noteBlock = note ? `${note}\n\n` : '';
+      return `${headerPrefix}${noteBlock}التلميذ(ة): ${st.name} (${cls.name})\nمادة ${yr.subject} — الأستاذ: ${yr.teacher}\nالرمز السري (PIN): ${st.pin}\nالرابط المباشر: ${inviteUrl}`;
+    }
+
+    window.saveParentPhone = function(clsId, stId, phone) {
+      const cls = getClasses().find(c => c.id === clsId);
+      const st = cls?.students.find(s => s.id === stId);
+      if (!st) return;
+      st.parentPhone = String(phone || '').trim();
+      persistStore();
+      showToast('تم حفظ رقم هاتف الولي');
+    };
+
+    window.sendParentWhatsApp = function(clsId, stId, useModalValues = false) {
+      const cls = getClasses().find(c => c.id === clsId);
+      const st = cls?.students.find(s => s.id === stId);
+      if (!cls || !st) return;
+
+      let rawPhone = st.parentPhone || '';
+      let noteOverride = null;
+      let urgOverride = null;
+      if (useModalValues) {
+        const phEl = document.getElementById('modal-p-phone');
+        const noteEl = document.getElementById('modal-p-note');
+        const urgEl = document.getElementById('modal-p-urgent');
+        if (phEl) { rawPhone = phEl.value.trim(); st.parentPhone = rawPhone; }
+        if (noteEl) noteOverride = noteEl.value.trim();
+        if (urgEl) urgOverride = urgEl.checked;
+        persistStore();
+      }
+
+      const waPhone = normalizePhoneForWhatsApp(rawPhone);
+      const msg = buildParentMessageText(cls, st, noteOverride, urgOverride);
+      const url = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener');
+    };
+
+    window.sendParentSms = function(clsId, stId, useModalValues = false) {
+      const cls = getClasses().find(c => c.id === clsId);
+      const st = cls?.students.find(s => s.id === stId);
+      if (!cls || !st) return;
+
+      let rawPhone = st.parentPhone || '';
+      let noteOverride = null;
+      let urgOverride = null;
+      if (useModalValues) {
+        const phEl = document.getElementById('modal-p-phone');
+        const noteEl = document.getElementById('modal-p-note');
+        const urgEl = document.getElementById('modal-p-urgent');
+        if (phEl) { rawPhone = phEl.value.trim(); st.parentPhone = rawPhone; }
+        if (noteEl) noteOverride = noteEl.value.trim();
+        if (urgEl) urgOverride = urgEl.checked;
+        persistStore();
+      }
+
+      const cleanPhone = String(rawPhone || '').replace(/[^\d+]/g, '');
+      const msg = buildParentMessageText(cls, st, noteOverride, urgOverride);
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const sep = isIOS ? '&' : '?';
+      const smsUrl = `sms:${cleanPhone}${sep}body=${encodeURIComponent(msg)}`;
+      window.location.href = smsUrl;
+    };
+
     window.openParentMsgModal = function(clsId, stId) {
       const cls = getClasses().find(c => c.id === clsId);
       const st = cls?.students.find(s => s.id === stId);
@@ -2295,6 +2593,8 @@
       const t = st.terms[currentTerm];
       openModal(`💬 رسالة تحفيزية أو تنبيه لولي: ${st.name}`,
         `<div style="display:flex;flex-direction:column;gap:10px;">
+          <label style="font-size:12px;font-weight:700;color:var(--navy);">📱 رقم هاتف ولي التلميذ (للإرسال المباشر عبر SMS أو WhatsApp):</label>
+          <input type="tel" id="modal-p-phone" class="input" style="direction:ltr;text-align:left;font-size:13px;" placeholder="مثال: 0550123456 أو +213550123456" value="${esc(st.parentPhone || '')}" />
           <label style="font-size:12px;font-weight:700;color:var(--emerald);">🌟 اختر رسالة تحفيزية وتهنئة جاهزة:</label>
           <select class="select" onchange="if(this.value){document.getElementById('modal-p-note').value=this.value;document.getElementById('modal-p-urgent').checked=false;}">
             <option value="">— اختر رسالة تحفيزية / شكر وتقدير —</option>
@@ -2312,9 +2612,10 @@
             <span>🚨 تصنيف كرسالة طارئة وعاجلة (تظهر بإطار أحمر بارز للولي)</span>
           </label>
         </div>`,
-        `<button class="btn btn-danger btn-sm" onclick="clearParentMsgModal('${clsId}',${stId})">🗑️ مسح الرسالة</button>
-         <button class="btn" onclick="closeModal()">إلغاء</button>
-         <button class="btn btn-em" onclick="saveParentMsgModal('${clsId}',${stId})">💾 حفظ وإرسال</button>`
+        `<button class="btn btn-danger btn-sm" onclick="clearParentMsgModal('${clsId}',${stId})">🗑️ مسح</button>
+         <button class="btn btn-sm" style="background:#16a34a;color:#fff;border-color:#15803d;" onclick="sendParentWhatsApp('${clsId}',${stId},true)">💬 واتساب</button>
+         <button class="btn btn-sm btn-navy" onclick="sendParentSms('${clsId}',${stId},true)">📩 SMS</button>
+         <button class="btn btn-em btn-sm" onclick="saveParentMsgModal('${clsId}',${stId})">💾 حفظ</button>`
       );
     };
 
@@ -2324,6 +2625,8 @@
       if (!st) return;
       const txt = document.getElementById('modal-p-note').value.trim();
       const urg = document.getElementById('modal-p-urgent').checked;
+      const phEl = document.getElementById('modal-p-phone');
+      if (phEl) st.parentPhone = phEl.value.trim();
       st.terms[currentTerm].parentNote = txt;
       st.terms[currentTerm].isUrgent = txt ? urg : false;
       persistStore();
@@ -2445,7 +2748,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;" class="no-print">
             <div>
               <h3 style="font-size:16px;font-weight:800;">👨‍👩‍👧 فضاء أولياء التلاميذ — فوج ${esc(cls.name)} (${termName})</h3>
-              <p style="font-size:12px;color:var(--muted);">تحكّم في صلاحية اطلاع الأولياء، أرسل الرسائل، أو اطبع قصاصات الدعوة والرموز السرية لتوزيعها على التلاميذ.</p>
+              <p style="font-size:12px;color:var(--muted);">تحكّم في صلاحية اطلاع الأولياء، أرسل الرسائل، أو اطبع قصاصات الدعوة والرموز السرية لتوزيعها على التلاميذ. <strong style="color:var(--emerald);">• اطّلع: ${rows.filter(r => r.student.terms[currentTerm]?.parentViewed).length} من ${rows.length}</strong></p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <div class="pill-bar">
@@ -2524,6 +2827,7 @@
                     <th class="right">اللقب والاسم</th>
                     <th>المعدل</th>
                     <th>الرمز السري (PIN)</th>
+                    <th>حالة الاطلاع والوقت</th>
                     <th class="right">ملاحظة / رسالة تحفيزية أو طارئة</th>
                     <th>إجراءات الولي</th>
                   </tr>
@@ -2545,6 +2849,12 @@
                         </td>
                         <td><span class="badge ${r.badge}">${r.avg !== null ? r.avg.toFixed(2) : '—'}</span></td>
                         <td><span class="room-chip">${esc(st.pin)}</span></td>
+                        <td style="min-width:130px;font-size:11px;">
+                          ${t.parentViewed
+                            ? `<span class="badge b-green">✓ اطّلع${(t.parentViewedCount || 1) > 1 ? ` (${t.parentViewedCount})` : ''}</span><div style="color:var(--muted);margin-top:2px;direction:ltr;font-weight:700;">${esc(t.parentViewedAt || '')}</div>`
+                            : `<span class="badge b-gray">لم يطّلع بعد</span>`
+                          }
+                        </td>
                         <td class="right" style="min-width:230px;">
                           <div style="display:flex;gap:5px;align-items:center;">
                             <input class="input" style="font-size:12px;padding:5px 8px;${isUrg ? 'border-color:#dc2626;background:#fef2f2;color:#991b1b;' : (isMotiv ? 'border-color:#10b981;background:#ecfdf5;color:#065f46;' : '')}" placeholder="🌟 رسالة تحفيزية أو ملاحظة..." value="${esc(noteVal)}" onchange="saveParentNote('${cls.id}', ${st.id}, this.value)" />
@@ -2557,6 +2867,8 @@
                             <button class="btn btn-sm btn-navy" onclick="previewAsParent('${cls.id}', ${st.id})">👁️ معاينة كولي</button>
                             <button class="btn btn-sm" onclick="copyParentPinOnly('${cls.id}', ${st.id})">🔑 الرمز</button>
                             <button class="btn btn-sm btn-em" onclick="copyParentInvite('${cls.id}', ${st.id})">🔗 دعوة</button>
+                            <button class="btn btn-sm" style="background:#16a34a;color:#fff;border-color:#15803d;" title="إرسال عبر WhatsApp" onclick="sendParentWhatsApp('${cls.id}', ${st.id})">💬</button>
+                            <button class="btn btn-sm btn-gold" title="إرسال عبر SMS" onclick="sendParentSms('${cls.id}', ${st.id})">📩</button>
                           </div>
                         </td>
                       </tr>`;
@@ -4999,6 +5311,7 @@
             return;
           }
           activeParentStudentRef = { classId: found.cls.id, studentId: found.student.id, pin: found.student.pin };
+          recordParentView(found.cls, found.student, currentTerm);
           document.getElementById('lock-overlay').classList.remove('open');
           renderAll();
           return;
